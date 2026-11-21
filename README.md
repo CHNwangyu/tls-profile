@@ -63,14 +63,19 @@ tls_profile.enable("chrome136")
 
 import requests
 
-response = requests.get("https://example.com", timeout=20)
-print(response.status_code)
+response = requests.get("https://tls.peet.ws/api/all", timeout=20)
+response.raise_for_status()
+
+data = response.json()
+print("JA4:", data["tls"]["ja4"])
+print("H2:", data["http2"]["akamai_fingerprint"])
 ```
 
 ### 使用方式二：IDE 或调试器已提前导入 ssl
 
 使用 `auto()`。它会启动干净的 Python 子进程，并在业务导入之前启用
-指定 profile。
+指定 profile。普通脚本可以直接这样写，不需要额外套
+`if __name__ == "__main__":`。
 
 ```python
 import tls_profile
@@ -78,18 +83,49 @@ import tls_profile
 tls_profile.auto("chrome136")
 
 import requests
-```
 
-业务入口需要放在：
+response = requests.get("https://tls.peet.ws/api/all", timeout=20)
+response.raise_for_status()
 
-```python
-if __name__ == "__main__":
-    ...
+data = response.json()
+print("JA4:", data["tls"]["ja4"])
+print("H2:", data["http2"]["akamai_fingerprint"])
 ```
 
 ### 使用方式三：多 profile
 
-每个进程固定一个 profile。
+同一个 `.py` 文件可以通过命令行参数使用不同指纹。每个 Python 进程仍然
+只固定一个 profile。
+
+例如保存为 `tls_peet.py`：
+
+```python
+import sys
+
+import tls_profile
+
+profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
+tls_profile.auto(profile)
+
+import requests
+
+response = requests.get("https://tls.peet.ws/api/all", timeout=20)
+response.raise_for_status()
+
+data = response.json()
+print("profile:", profile)
+print("JA4:", data["tls"]["ja4"])
+print("H2:", data["http2"]["akamai_fingerprint"])
+```
+
+分别运行：
+
+```powershell
+python .\tls_peet.py chrome136
+python .\tls_peet.py firefox148
+```
+
+也可以在同一个脚本中并发启动多个进程：
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
@@ -98,27 +134,81 @@ from concurrent.futures import ProcessPoolExecutor
 def fetch(job):
     import tls_profile
 
-    profile, url = job
+    profile = job
     tls_profile.enable(profile)
 
     import requests
 
-    response = requests.get(url, timeout=20)
+    response = requests.get("https://tls.peet.ws/api/all", timeout=20)
     response.raise_for_status()
-    return profile, response.status_code
+    data = response.json()
+    return {
+        "profile": profile,
+        "ja4": data["tls"]["ja4"],
+        "h2": data["http2"]["akamai_fingerprint"],
+    }
 
 
 if __name__ == "__main__":
-    jobs = [
-        ("chrome136", "https://example.com"),
-        ("firefox148", "https://example.com"),
-    ]
-    with ProcessPoolExecutor(max_workers=len(jobs)) as pool:
-        print(list(pool.map(fetch, jobs)))
+    profiles = ["chrome136", "firefox148"]
+    with ProcessPoolExecutor(max_workers=len(profiles)) as pool:
+        print(list(pool.map(fetch, profiles)))
 ```
+
+这里的 `if __name__ == "__main__":` 是多进程模块本身的要求，不是
+`auto()` 的要求。
 
 已经在进程中启用某个 profile 后，再切换到其他 profile 会抛出
 `RuntimeError`。
+
+### 直接运行：查看实际请求头
+
+保存为 `show_headers.py`。示例显式开启 `auto_headers=True`，因此可以
+看到 profile 对应的浏览器请求头；`User-Agent` 仍由业务请求决定。
+
+```python
+import sys
+
+import tls_profile
+
+profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
+
+tls_profile.auto(
+    profile,
+    auto_headers=True,
+)
+
+import requests
+
+url = "https://tls.peet.ws/api/all"
+response = requests.get(url, timeout=20)
+response.raise_for_status()
+data = response.json()
+
+print("profile:", profile)
+print("http_version:", data.get("http_version"))
+print("JA4:", data["tls"]["ja4"])
+print("User-Agent:", data.get("user_agent"))
+
+if data.get("http2"):
+    print("H2:", data["http2"]["akamai_fingerprint"])
+    print("request headers:")
+    for frame in data["http2"]["sent_frames"]:
+        if frame.get("frame_type") == "HEADERS":
+            for header in frame.get("headers", []):
+                print(header)
+elif data.get("http1"):
+    print("request headers:")
+    for header in data["http1"].get("headers", []):
+        print(header)
+```
+
+运行：
+
+```powershell
+python .\show_headers.py chrome136
+python .\show_headers.py firefox148
+```
 
 ### 传输选项
 
@@ -133,6 +223,28 @@ tls_profile.enable("chrome136", alpn=["h2", "http/1.1"])
 # 默认关闭，且不会替换业务 User-Agent。
 tls_profile.enable("chrome136", auto_headers=True)
 ```
+
+### 方法与参数含义
+
+| 方法或参数 | 含义 |
+| --- | --- |
+| `enable(profile)` | 在当前干净进程中加载指定 TLS/HTTP2 profile。必须在 `ssl`、`urllib3`、`requests` 导入前调用。 |
+| `auto(profile)` | 进程已经被 IDE、调试器或业务导入污染时，自动重启干净子进程并启用同一 profile。普通脚本不需要额外写 `if __name__ == "__main__":`。 |
+| `enable_chrome110()` | 兼容旧代码，等价于 `enable("chrome110")`。 |
+| `disable_h2=True` | 强制只使用 HTTP/1.1，适合大文件 streaming 或不需要 H2 的场景。 |
+| `alpn=["h2", "http/1.1"]` | 显式指定 TLS ALPN 顺序，覆盖 profile 默认值。 |
+| `legacy_server_connect=True` | 允许连接旧式 TLS 服务端；默认开启，用于兼容旧站点。 |
+| `auto_headers=True` | 显式注入 profile 浏览器默认请求头。默认关闭，且不会替换业务 `User-Agent`。 |
+| `available_profiles()` | 返回 52 个公开 profile 及对应 engine，不会启用 TLS。 |
+| `expected_ja4(profile)` | 返回目标 profile 的预期 JA4。 |
+| `expected_h2(profile)` | 返回目标 profile 的 Akamai H2 指纹哈希。 |
+| `expected_h2_fingerprint(profile)` | 返回未哈希的 H2 settings、窗口和帧顺序描述。 |
+| `profile_hint(profile)` | 返回目标客户端 UA 提示、header family、header 顺序、推荐 header 和 JA4H。 |
+| `recommended_headers(profile)` | 返回按目标客户端顺序排列的推荐请求头，不自动应用。 |
+| `ja4h_fingerprint(headers)` | 根据实际发送的 header 顺序、Cookie 和 Referer 计算 JA4H。 |
+| `active_profile()` | 返回当前进程中已经固定的 profile。 |
+| `active_engine()` | 返回当前 profile 对应的底层 engine。 |
+| `diagnostics()` | 返回版本、OpenSSL、runtime 路径、ALPN、H2 和 header 配置等诊断信息。 |
 
 ### 查询与提示
 
@@ -226,14 +338,19 @@ tls_profile.enable("chrome136")
 
 import requests
 
-response = requests.get("https://example.com", timeout=20)
-print(response.status_code)
+response = requests.get("https://tls.peet.ws/api/all", timeout=20)
+response.raise_for_status()
+
+data = response.json()
+print("JA4:", data["tls"]["ja4"])
+print("H2:", data["http2"]["akamai_fingerprint"])
 ```
 
 ### Usage 2: IDE or Debugger Already Imported `ssl`
 
 Use `auto()`. It restarts a clean Python child process and activates the
-profile before business imports.
+profile before business imports. A normal script can call it directly; an
+additional `if __name__ == "__main__":` guard is not required.
 
 ```python
 import tls_profile
@@ -241,18 +358,49 @@ import tls_profile
 tls_profile.auto("chrome136")
 
 import requests
-```
 
-Keep executable code under:
+response = requests.get("https://tls.peet.ws/api/all", timeout=20)
+response.raise_for_status()
 
-```python
-if __name__ == "__main__":
-    ...
+data = response.json()
+print("JA4:", data["tls"]["ja4"])
+print("H2:", data["http2"]["akamai_fingerprint"])
 ```
 
 ### Usage 3: Multiple Profiles
 
-Use one profile per process.
+The same `.py` file can run different profiles through a command-line
+argument. Each Python process still uses exactly one profile.
+
+Save this as `tls_peet.py`:
+
+```python
+import sys
+
+import tls_profile
+
+profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
+tls_profile.auto(profile)
+
+import requests
+
+response = requests.get("https://tls.peet.ws/api/all", timeout=20)
+response.raise_for_status()
+
+data = response.json()
+print("profile:", profile)
+print("JA4:", data["tls"]["ja4"])
+print("H2:", data["http2"]["akamai_fingerprint"])
+```
+
+Run the same file with different profiles:
+
+```powershell
+python .\tls_peet.py chrome136
+python .\tls_peet.py firefox148
+```
+
+A single script can also launch multiple worker processes:
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
@@ -261,27 +409,82 @@ from concurrent.futures import ProcessPoolExecutor
 def fetch(job):
     import tls_profile
 
-    profile, url = job
+    profile = job
     tls_profile.enable(profile)
 
     import requests
 
-    response = requests.get(url, timeout=20)
+    response = requests.get("https://tls.peet.ws/api/all", timeout=20)
     response.raise_for_status()
-    return profile, response.status_code
+    data = response.json()
+    return {
+        "profile": profile,
+        "ja4": data["tls"]["ja4"],
+        "h2": data["http2"]["akamai_fingerprint"],
+    }
 
 
 if __name__ == "__main__":
-    jobs = [
-        ("chrome136", "https://example.com"),
-        ("firefox148", "https://example.com"),
-    ]
-    with ProcessPoolExecutor(max_workers=len(jobs)) as pool:
-        print(list(pool.map(fetch, jobs)))
+    profiles = ["chrome136", "firefox148"]
+    with ProcessPoolExecutor(max_workers=len(profiles)) as pool:
+        print(list(pool.map(fetch, profiles)))
 ```
+
+Here, `if __name__ == "__main__":` is required by Python multiprocessing, not
+by `auto()`.
 
 Calling `enable()` with a different profile in an already initialized process
 raises `RuntimeError`.
+
+### Runnable Example: Show Actual Request Headers
+
+Save this as `show_headers.py`. The example explicitly enables
+`auto_headers=True`, so profile-specific browser headers become visible.
+`User-Agent` remains application-owned.
+
+```python
+import sys
+
+import tls_profile
+
+profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
+
+tls_profile.auto(
+    profile,
+    auto_headers=True,
+)
+
+import requests
+
+url = "https://tls.peet.ws/api/all"
+response = requests.get(url, timeout=20)
+response.raise_for_status()
+data = response.json()
+
+print("profile:", profile)
+print("http_version:", data.get("http_version"))
+print("JA4:", data["tls"]["ja4"])
+print("User-Agent:", data.get("user_agent"))
+
+if data.get("http2"):
+    print("H2:", data["http2"]["akamai_fingerprint"])
+    print("request headers:")
+    for frame in data["http2"]["sent_frames"]:
+        if frame.get("frame_type") == "HEADERS":
+            for header in frame.get("headers", []):
+                print(header)
+elif data.get("http1"):
+    print("request headers:")
+    for header in data["http1"].get("headers", []):
+        print(header)
+```
+
+Run:
+
+```powershell
+python .\show_headers.py chrome136
+python .\show_headers.py firefox148
+```
 
 ### Transport Options
 
@@ -296,6 +499,28 @@ tls_profile.enable("chrome136", alpn=["h2", "http/1.1"])
 # Disabled by default. User-Agent remains application-owned.
 tls_profile.enable("chrome136", auto_headers=True)
 ```
+
+### Method and Option Reference
+
+| Method or option | Meaning |
+| --- | --- |
+| `enable(profile)` | Load the selected TLS/HTTP2 profile in the current clean process. It must run before importing `ssl`, `urllib3`, or `requests`. |
+| `auto(profile)` | If an IDE, debugger, or earlier import already initialized the process, restart a clean child process and activate the same profile. A normal script does not need an extra `if __name__ == "__main__":` guard. |
+| `enable_chrome110()` | Backward-compatible alias for `enable("chrome110")`. |
+| `disable_h2=True` | Force HTTP/1.1 only, useful for large streaming responses or sites where H2 is unnecessary. |
+| `alpn=["h2", "http/1.1"]` | Override the profile's default ALPN preference. |
+| `legacy_server_connect=True` | Permit connections to legacy TLS servers. It is enabled by default for compatibility. |
+| `auto_headers=True` | Explicitly inject browser-like default headers for the profile. It is disabled by default and does not replace the application `User-Agent`. |
+| `available_profiles()` | Return the 52 public profiles and their engines without activating TLS. |
+| `expected_ja4(profile)` | Return the expected JA4 value. |
+| `expected_h2(profile)` | Return the expected Akamai H2 fingerprint hash. |
+| `expected_h2_fingerprint(profile)` | Return the unhashed H2 settings, window, and frame-order description. |
+| `profile_hint(profile)` | Return the target client UA hint, header family, header order, recommended headers, and JA4H. |
+| `recommended_headers(profile)` | Return ordered recommended headers without applying them automatically. |
+| `ja4h_fingerprint(headers)` | Calculate JA4H from the exact header order, Cookie, and Referer values. |
+| `active_profile()` | Return the profile fixed for the current process. |
+| `active_engine()` | Return the engine backing the active profile. |
+| `diagnostics()` | Return version, OpenSSL, runtime path, ALPN, H2, and header configuration details. |
 
 ### Inspection and Hints
 
