@@ -94,38 +94,7 @@ print("H2:", data["http2"]["akamai_fingerprint"])
 
 ### 使用方式三：多 profile
 
-同一个 `.py` 文件可以通过命令行参数使用不同指纹。每个 Python 进程仍然
-只固定一个 profile。
-
-例如保存为 `tls_peet.py`：
-
-```python
-import sys
-
-import tls_profile
-
-profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
-tls_profile.auto(profile)
-
-import requests
-
-response = requests.get("https://tls.peet.ws/api/all", timeout=20)
-response.raise_for_status()
-
-data = response.json()
-print("profile:", profile)
-print("JA4:", data["tls"]["ja4"])
-print("H2:", data["http2"]["akamai_fingerprint"])
-```
-
-分别运行：
-
-```powershell
-python .\tls_peet.py chrome136
-python .\tls_peet.py firefox148
-```
-
-也可以在同一个脚本中并发启动多个进程：
+同一个 `.py` 文件可以直接启动多个进程，每个进程固定一个 profile：
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
@@ -163,15 +132,13 @@ if __name__ == "__main__":
 
 ### 直接运行：查看实际请求头
 
-保存为 `show_headers.py`。示例显式开启 `auto_headers=True`，因此可以
-看到 profile 对应的浏览器请求头；`User-Agent` 仍由业务请求决定。
+下面的完整代码会显式开启 `auto_headers=True`，因此可以看到 profile
+对应的浏览器请求头；`User-Agent` 仍由业务请求决定。
 
 ```python
-import sys
-
 import tls_profile
 
-profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
+profile = "chrome136"
 
 tls_profile.auto(
     profile,
@@ -201,13 +168,6 @@ elif data.get("http1"):
     print("request headers:")
     for header in data["http1"].get("headers", []):
         print(header)
-```
-
-运行：
-
-```powershell
-python .\show_headers.py chrome136
-python .\show_headers.py firefox148
 ```
 
 ### 传输选项
@@ -369,38 +329,8 @@ print("H2:", data["http2"]["akamai_fingerprint"])
 
 ### Usage 3: Multiple Profiles
 
-The same `.py` file can run different profiles through a command-line
-argument. Each Python process still uses exactly one profile.
-
-Save this as `tls_peet.py`:
-
-```python
-import sys
-
-import tls_profile
-
-profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
-tls_profile.auto(profile)
-
-import requests
-
-response = requests.get("https://tls.peet.ws/api/all", timeout=20)
-response.raise_for_status()
-
-data = response.json()
-print("profile:", profile)
-print("JA4:", data["tls"]["ja4"])
-print("H2:", data["http2"]["akamai_fingerprint"])
-```
-
-Run the same file with different profiles:
-
-```powershell
-python .\tls_peet.py chrome136
-python .\tls_peet.py firefox148
-```
-
-A single script can also launch multiple worker processes:
+One `.py` file can launch multiple worker processes, each fixed to one
+profile:
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
@@ -438,16 +368,14 @@ raises `RuntimeError`.
 
 ### Runnable Example: Show Actual Request Headers
 
-Save this as `show_headers.py`. The example explicitly enables
-`auto_headers=True`, so profile-specific browser headers become visible.
-`User-Agent` remains application-owned.
+The complete code below explicitly enables `auto_headers=True`, so
+profile-specific browser headers become visible. `User-Agent` remains
+application-owned.
 
 ```python
-import sys
-
 import tls_profile
 
-profile = sys.argv[1] if len(sys.argv) > 1 else "chrome136"
+profile = "chrome136"
 
 tls_profile.auto(
     profile,
@@ -477,13 +405,6 @@ elif data.get("http1"):
     print("request headers:")
     for header in data["http1"].get("headers", []):
         print(header)
-```
-
-Run:
-
-```powershell
-python .\show_headers.py chrome136
-python .\show_headers.py firefox148
 ```
 
 ### Transport Options
