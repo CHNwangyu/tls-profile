@@ -1,479 +1,362 @@
 # tls-profile
 
-## 中文
+[English](#english) | [中文](#中文) | [All 52 profiles / 全部 52 个指纹](#all-profiles) | [Fingerprint values / 指纹值](https://github.com/CHNwangyu/tls-profile/blob/main/docs/PROFILES.md)
 
-### 项目介绍
+[PyPI](https://pypi.org/project/tls-profile/) · [GitHub](https://github.com/CHNwangyu/tls-profile)
 
-`tls-profile` 是一个用于兼容性测试和协议研究的 Python 包。它让
-`requests` 使用接近浏览器或原生客户端的 TLS ClientHello 与 HTTP/2
-连接行为，同时不改写业务代码构造请求的逻辑。
-
-本项目不是爬虫框架，不执行 JavaScript，不处理验证码，不规避 IP 风控，
-也不会替业务代码管理请求头、Cookie、认证、重定向或业务工作流。
-
-### 项目目的
-
-目标非常明确：
-
-- 复现指定的 TLS/HTTP2 客户端身份；
-- 保持安装后的 `requests` 源码与官方版本一致；
-- 保持普通 `requests` 行为不变；
-- 运行时已经初始化时明确失败，不做危险的半套替换。
-
-### 简单原理
-
-1. 每个 profile 描述目标客户端的 ClientHello 字段、扩展顺序、ALPN 和
-   关键 HTTP/2 行为。
-2. wheel 内包含私有 OpenSSL runtime 和各 Python ABI 对应的 `_ssl` 扩展。
-3. `enable(profile)` 在导入 `requests` 之前加载私有 runtime。
-4. 一个轻量 `urllib3` 传输层 overlay 负责 HTTP/2 SETTINGS、帧顺序、
-   代理回退、连接回收和重试安全。
-5. wheel 内的 `requests` 2.33.1 与官方发行版文件完全一致，不会向
-   `Session` 或 `HTTPAdapter` 插入 profile 切换逻辑。
-
-一个 Python 进程固定使用一个 TLS profile。需要多个 profile 时使用多个
-进程，避免同一解释器内出现混合 TLS 状态。
-
-### 支持环境
-
-- CPython 3.10 至 3.14
-- Windows x86_64
-- Linux x86_64，glibc 2.34 以上
-- 启用后使用包内提供的 `requests` runtime
-
-不支持 Python 3.9。
-
-### 安装
-
-```bash
-pip install tls-profile==0.0.7
-```
-
-只发布平台 wheel。包内包含原生 runtime 和 ABI 相关的 `_ssl` 扩展，因此
-不支持通过 sdist 安装。
-
-### 使用方式一：普通进程
-
-`enable()` 必须在导入 `ssl`、`urllib3` 或 `requests` 之前执行。
-
-```python
-import tls_profile
-
-tls_profile.enable("chrome136")
-
-import requests
-
-response = requests.get("https://tls.peet.ws/api/all", timeout=20)
-response.raise_for_status()
-
-data = response.json()
-print("JA4:", data["tls"]["ja4"])
-print("H2:", data["http2"]["akamai_fingerprint"])
-```
-
-### 使用方式二：IDE 或调试器已提前导入 ssl
-
-使用 `auto()`。它会启动干净的 Python 子进程，并在业务导入之前启用
-指定 profile。普通脚本可以直接这样写，不需要额外套
-`if __name__ == "__main__":`。
-
-```python
-import tls_profile
-
-tls_profile.auto("chrome136")
-
-import requests
-
-response = requests.get("https://tls.peet.ws/api/all", timeout=20)
-response.raise_for_status()
-
-data = response.json()
-print("JA4:", data["tls"]["ja4"])
-print("H2:", data["http2"]["akamai_fingerprint"])
-```
-
-### 使用方式三：多 profile
-
-同一个 `.py` 文件可以直接启动多个进程，每个进程固定一个 profile：
-
-```python
-from concurrent.futures import ProcessPoolExecutor
-
-
-def fetch(job):
-    import tls_profile
-
-    profile = job
-    tls_profile.enable(profile)
-
-    import requests
-
-    response = requests.get("https://tls.peet.ws/api/all", timeout=20)
-    response.raise_for_status()
-    data = response.json()
-    return {
-        "profile": profile,
-        "ja4": data["tls"]["ja4"],
-        "h2": data["http2"]["akamai_fingerprint"],
-    }
-
-
-if __name__ == "__main__":
-    profiles = ["chrome136", "firefox148"]
-    with ProcessPoolExecutor(max_workers=len(profiles)) as pool:
-        print(list(pool.map(fetch, profiles)))
-```
-
-这里的 `if __name__ == "__main__":` 是多进程模块本身的要求，不是
-`auto()` 的要求。
-
-已经在进程中启用某个 profile 后，再切换到其他 profile 会抛出
-`RuntimeError`。
-
-### 直接运行：查看实际请求头
-
-下面的完整代码会显式开启 `auto_headers=True`，因此可以看到 profile
-对应的浏览器请求头；`User-Agent` 仍由业务请求决定。
-
-```python
-import tls_profile
-
-profile = "chrome136"
-
-tls_profile.auto(
-    profile,
-    auto_headers=True,
-)
-
-import requests
-
-url = "https://tls.peet.ws/api/all"
-response = requests.get(url, timeout=20)
-response.raise_for_status()
-data = response.json()
-
-print("profile:", profile)
-print("http_version:", data.get("http_version"))
-print("JA4:", data["tls"]["ja4"])
-print("User-Agent:", data.get("user_agent"))
-
-if data.get("http2"):
-    print("H2:", data["http2"]["akamai_fingerprint"])
-    print("request headers:")
-    for frame in data["http2"]["sent_frames"]:
-        if frame.get("frame_type") == "HEADERS":
-            for header in frame.get("headers", []):
-                print(header)
-elif data.get("http1"):
-    print("request headers:")
-    for header in data["http1"].get("headers", []):
-        print(header)
-```
-
-### 传输选项
-
-```python
-# 强制 HTTP/1.1，适合超大文件 streaming。
-tls_profile.enable("chrome136", disable_h2=True)
-
-# 显式指定 ALPN。
-tls_profile.enable("chrome136", alpn=["h2", "http/1.1"])
-
-# 显式注入浏览器默认请求头。
-# 默认关闭，且不会替换业务 User-Agent。
-tls_profile.enable("chrome136", auto_headers=True)
-```
-
-### 方法与参数含义
-
-| 方法或参数 | 含义 |
-| --- | --- |
-| `enable(profile)` | 在当前干净进程中加载指定 TLS/HTTP2 profile。必须在 `ssl`、`urllib3`、`requests` 导入前调用。 |
-| `auto(profile)` | 进程已经被 IDE、调试器或业务导入污染时，自动重启干净子进程并启用同一 profile。普通脚本不需要额外写 `if __name__ == "__main__":`。 |
-| `enable_chrome110()` | 兼容旧代码，等价于 `enable("chrome110")`。 |
-| `disable_h2=True` | 强制只使用 HTTP/1.1，适合大文件 streaming 或不需要 H2 的场景。 |
-| `alpn=["h2", "http/1.1"]` | 显式指定 TLS ALPN 顺序，覆盖 profile 默认值。 |
-| `legacy_server_connect=True` | 允许连接旧式 TLS 服务端；默认开启，用于兼容旧站点。 |
-| `auto_headers=True` | 显式注入 profile 浏览器默认请求头。默认关闭，且不会替换业务 `User-Agent`。 |
-| `available_profiles()` | 返回 52 个公开 profile 及对应 engine，不会启用 TLS。 |
-| `expected_ja4(profile)` | 返回目标 profile 的预期 JA4。 |
-| `expected_h2(profile)` | 返回目标 profile 的 Akamai H2 指纹哈希。 |
-| `expected_h2_fingerprint(profile)` | 返回未哈希的 H2 settings、窗口和帧顺序描述。 |
-| `profile_hint(profile)` | 返回目标客户端 UA 提示、header family、header 顺序、推荐 header 和 JA4H。 |
-| `recommended_headers(profile)` | 返回按目标客户端顺序排列的推荐请求头，不自动应用。 |
-| `ja4h_fingerprint(headers)` | 根据实际发送的 header 顺序、Cookie 和 Referer 计算 JA4H。 |
-| `active_profile()` | 返回当前进程中已经固定的 profile。 |
-| `active_engine()` | 返回当前 profile 对应的底层 engine。 |
-| `diagnostics()` | 返回版本、OpenSSL、runtime 路径、ALPN、H2 和 header 配置等诊断信息。 |
-
-### 查询与提示
-
-以下函数只读，不会启用 TLS，也不会修改请求：
-
-```python
-profiles = tls_profile.available_profiles()
-profile = tls_profile.profile_hint("chrome136")
-headers = tls_profile.recommended_headers("chrome136")
-ja4 = tls_profile.expected_ja4("chrome136")
-h2 = tls_profile.expected_h2("chrome136")
-state = tls_profile.diagnostics()
-```
-
-### 安全边界
-
-- 默认不修改请求头和 `User-Agent`。
-- 证书校验、重定向、Cookie、认证、超时、gzip 和常规异常行为仍由
-  `requests` 处理。
-- HTTP 代理连接自动回退到 HTTP/1.1。
-- HTTP/2 旧连接错误不会自动重放 POST/PUT/PATCH/DELETE 等非幂等请求。
-- HTTP/2 `stream=True` 当前会在返回响应对象前读取完整 body。需要 H1
-  streaming 行为时使用 `disable_h2=True`。
-- 只改变 TLS 指纹不能保证访问有风控保护的服务。
-
----
+Documentation for **0.2.6 / 0.2.6.post1** / 本文对应 **0.2.6 / 0.2.6.post1**。Windows and Linux share the same public API and 52 profile names / Windows 与 Linux 使用相同公开 API 和 52 个 profile 名称。
 
 ## English
 
-### Overview
+`tls-profile` provides TLS ClientHello and HTTP/2 transport profiles for Python Requests. You can enable a process-wide Requests transport patch or use independent sessions with different profiles in one process. It bundles private native TLS extensions while using your installed Requests and urllib3 packages. Standard `ssl` and `_ssl` keep their normal behavior.
 
-`tls-profile` is a Python package for compatibility testing and protocol
-research. It lets `requests` use browser-like or native-client-like TLS
-ClientHello and HTTP/2 wire behavior without modifying the application's
-request-building logic.
-
-The project is not a web scraper and does not execute JavaScript, solve
-challenges, bypass IP reputation, or replace application headers, cookies,
-authentication, redirects, or business workflows.
-
-### Goal
-
-The goal is narrow and explicit:
-
-- reproduce a selected TLS/HTTP2 client identity;
-- keep the installed `requests` source code unchanged;
-- preserve normal `requests` behavior;
-- fail clearly instead of partially replacing an already initialized runtime.
-
-### How It Works
-
-1. Each profile describes the ClientHello fields, extension order, ALPN, and
-   key HTTP/2 behavior of a target client.
-2. The wheel bundles a private OpenSSL runtime and per-ABI `_ssl` extensions.
-3. `enable(profile)` loads the private runtime before `requests` is imported.
-4. A lightweight `urllib3` transport overlay handles HTTP/2 SETTINGS, frame
-   ordering, proxy fallback, connection cleanup, and retry safety.
-5. The bundled `requests` 2.33.1 files are identical to the official release.
-   No profile switching logic is inserted into `Session` or `HTTPAdapter`.
-
-One Python process is intentionally fixed to one TLS profile. Different
-profiles run in separate processes, which avoids mixed runtime state and
-keeps the patch surface small.
-
-### Requirements
-
-- CPython 3.10 through 3.14
-- Windows x86_64
-- Linux x86_64, glibc 2.34+
-- `requests` is provided by the package runtime after activation
-
-Python 3.9 is not supported.
-
-### Installation
+### Install and supported platforms
 
 ```bash
-pip install tls-profile==0.0.7
+python -m pip install --upgrade tls-profile
+python -m pip install --upgrade "tls-profile[socks]"
 ```
 
-Only platform wheels are published. An sdist is not supported because the
-package contains native runtimes and ABI-specific `_ssl` extensions.
+The second command adds optional SOCKS proxy support. HTTP/2 is a default dependency.
 
-### Usage 1: Normal Process
+| Platform | Interpreter |
+| --- | --- |
+| Windows x86_64 | Regular CPython 3.10–3.14 |
+| Linux x86_64, glibc 2.34+ | Regular CPython 3.10–3.14 |
 
-`enable()` must run before importing `ssl`, `urllib3`, or `requests`.
+Dependencies: `requests>=2.31,<2.35`, `urllib3>=2.7,<2.9`, `h2>=4,<5`. Each platform wheel contains native extensions for all five supported Python versions. PyPy, free-threaded CPython, ARM, musl/Alpine and macOS hosts have no supported native wheel in this release. A Safari/iOS profile describes the remote client fingerprint; it does not imply that the package runs on that operating system.
+
+### 1. Keep existing Requests calls
+
+Imports may occur before `enable()`; importing `ssl`, `urllib3`, or `requests` first is supported. Call `enable()` before the requests that should use the selected profile.
 
 ```python
+import requests
 import tls_profile
 
 tls_profile.enable("chrome136")
-
-import requests
-
-response = requests.get("https://tls.peet.ws/api/all", timeout=20)
-response.raise_for_status()
-
-data = response.json()
-print("JA4:", data["tls"]["ja4"])
-print("H2:", data["http2"]["akamai_fingerprint"])
+try:
+    with requests.Session() as session:
+        response = session.get("https://tls.peet.ws/api/all", timeout=20)
+        response.raise_for_status()
+        data = response.json()
+        print("JA4:", data["tls"]["ja4"])
+        print("H2:", data.get("http2", {}).get("akamai_fingerprint"))
+finally:
+    tls_profile.disable()
 ```
 
-### Usage 2: IDE or Debugger Already Imported `ssl`
+`requests.get()`, `requests.post()` and ordinary `requests.Session()` calls use the patch. Existing standard Requests sessions are upgraded when their HTTPS requests are sent. Application headers, User-Agent, cookies, authentication and request construction stay under application control. HTTP requests continue through the normal Requests transport.
 
-Use `auto()`. It restarts a clean Python child process and activates the
-profile before business imports. A normal script can call it directly; an
-additional `if __name__ == "__main__":` guard is not required.
+The global patch has one active profile. To switch it, finish requests, consume or close responses, close sessions, call `disable()`, then `enable()` again. Do not switch the global profile between concurrent tasks. Use independent sessions for multiple profiles.
+
+### 2. Independent sessions and multiple profiles
 
 ```python
 import tls_profile
 
-tls_profile.auto("chrome136")
-
-import requests
-
-response = requests.get("https://tls.peet.ws/api/all", timeout=20)
-response.raise_for_status()
-
-data = response.json()
-print("JA4:", data["tls"]["ja4"])
-print("H2:", data["http2"]["akamai_fingerprint"])
+with tls_profile.Session("chrome136") as chrome, tls_profile.Session("firefox135") as firefox:
+    for name, session in [("chrome136", chrome), ("firefox135", firefox)]:
+        response = session.get("https://tls.peet.ws/api/all", timeout=20)
+        response.raise_for_status()
+        print(name, response.json()["tls"]["ja4"])
 ```
 
-### Usage 3: Multiple Profiles
+Each session has its own adapter, connection pools and TLS context. Use this mode without the global `enable()` patch: an active global patch takes precedence over an adapter's profile. For process pools, create and close an independent session inside each job because workers can be reused for different profiles. Use the usual `if __name__ == "__main__":` guard when starting processes on Windows.
 
-One `.py` file can launch multiple worker processes, each fixed to one
-profile:
+### 3. Mount an adapter on a Requests session
 
 ```python
-from concurrent.futures import ProcessPoolExecutor
+import requests
+import tls_profile
 
-
-def fetch(job):
-    import tls_profile
-
-    profile = job
-    tls_profile.enable(profile)
-
-    import requests
-
-    response = requests.get("https://tls.peet.ws/api/all", timeout=20)
+with requests.Session() as session:
+    session.mount("https://", tls_profile.Adapter("chrome136"))
+    response = session.get("https://tls.peet.ws/api/all", timeout=20)
     response.raise_for_status()
-    data = response.json()
-    return {
-        "profile": profile,
-        "ja4": data["tls"]["ja4"],
-        "h2": data["http2"]["akamai_fingerprint"],
-    }
-
-
-if __name__ == "__main__":
-    profiles = ["chrome136", "firefox148"]
-    with ProcessPoolExecutor(max_workers=len(profiles)) as pool:
-        print(list(pool.map(fetch, profiles)))
+    print(response.json()["tls"]["ja4"])
 ```
 
-Here, `if __name__ == "__main__":` is required by Python multiprocessing, not
-by `auto()`.
+### 4. Read recommended headers or explicitly opt in
 
-Calling `enable()` with a different profile in an already initialized process
-raises `RuntimeError`.
-
-### Runnable Example: Show Actual Request Headers
-
-The complete code below explicitly enables `auto_headers=True`, so
-profile-specific browser headers become visible. `User-Agent` remains
-application-owned.
+Header helpers are recommendations for the caller. They do not change any session or request. `recommended_headers()` omits User-Agent by default; pass `include_user_agent=True` to include its hint when available. A UA hint may be `None` for generic profiles.
 
 ```python
 import tls_profile
 
-profile = "chrome136"
-
-tls_profile.auto(
-    profile,
-    auto_headers=True,
-)
-
-import requests
-
-url = "https://tls.peet.ws/api/all"
-response = requests.get(url, timeout=20)
-response.raise_for_status()
-data = response.json()
-
-print("profile:", profile)
-print("http_version:", data.get("http_version"))
-print("JA4:", data["tls"]["ja4"])
-print("User-Agent:", data.get("user_agent"))
-
-if data.get("http2"):
-    print("H2:", data["http2"]["akamai_fingerprint"])
-    print("request headers:")
-    for frame in data["http2"]["sent_frames"]:
-        if frame.get("frame_type") == "HEADERS":
-            for header in frame.get("headers", []):
-                print(header)
-elif data.get("http1"):
-    print("request headers:")
-    for header in data["http1"].get("headers", []):
-        print(header)
+print(tls_profile.user_agent_hint("chrome136"))
+print(tls_profile.recommended_headers("chrome136"))
+print(tls_profile.recommended_headers("chrome136", include_user_agent=True))
 ```
 
-### Transport Options
+By default, `Session(profile)` retains ordinary Requests default headers and `enable()` preserves application headers. Explicitly use `browser_headers=True` to initialize a session with the profile's recommended headers and UA hint. Request-level headers override session defaults.
 
 ```python
-# Force HTTP/1.1, useful for large streaming downloads.
-tls_profile.enable("chrome136", disable_h2=True)
+import tls_profile
 
-# Explicit ALPN list.
-tls_profile.enable("chrome136", alpn=["h2", "http/1.1"])
-
-# Explicitly inject browser-like default headers.
-# Disabled by default. User-Agent remains application-owned.
-tls_profile.enable("chrome136", auto_headers=True)
+with tls_profile.Session("chrome136", browser_headers=True) as session:
+    response = session.get(
+        "https://tls.peet.ws/api/all",
+        headers={"User-Agent": "my-service/1.0", "X-Request-ID": "demo"},
+        timeout=20,
+    )
+    response.raise_for_status()
+    print(response.status_code)
 ```
 
-### Method and Option Reference
+Use `Session("chrome136", user_agent="my-service/1.0")` to set only the UA, or `user_agent="profile"` to select the hint. Recommended `Accept-Encoding` values follow the decoders installed in your environment; optional Brotli/Zstandard decoders can change this hint. Select headers appropriate to your API or navigation request.
 
-| Method or option | Meaning |
+### 5. Proxies and ordinary Requests options
+
+```python
+import tls_profile
+
+with tls_profile.Session("chrome136") as session:
+    response = session.get(
+        "https://tls.peet.ws/api/all",
+        proxies={"https": "socks5h://127.0.0.1:1080"},
+        timeout=(10, 30),
+    )
+    response.raise_for_status()
+    print(response.json()["tls"]["ja4"])
+```
+
+The proxy must be running; install the `socks` extra for SOCKS. HTTP proxies use the usual Requests `proxies` argument with an `http://host:port` URL. Ordinary options such as `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `allow_redirects` and `stream` remain on the Requests request. Close streamed responses after use. A profile with H2 negotiates HTTP/2 when the server supports it and otherwise uses HTTP/1.1. Handle `requests.exceptions.RequestException` as usual; an incomplete H2 response body is reported as `ChunkedEncodingError`.
+
+### 6. Query fingerprints and patch state
+
+```python
+import tls_profile
+
+profiles = tls_profile.available_profiles()  # dict: public name -> runtime engine
+print(len(profiles))  # 52
+for name, engine in sorted(profiles.items()):
+    print(name, engine)
+
+print(tls_profile.expected_ja4("chrome136"))
+print(tls_profile.expected_h2("chrome136"))       # raw Akamai H2 fingerprint
+print(tls_profile.expected_h2_hash("chrome136"))  # MD5 of the raw H2 string
+print(tls_profile.active_profile())              # global patch profile, or None
+print(tls_profile.diagnostics())                 # versions, paths, patched state
+```
+
+`expected_h2()` and `expected_h2_hash()` return `None` for profiles without H2. `diagnostics()["patched"]` describes the global Requests patch; it stays `False` when using only independent sessions. Expected values are bundled baselines; actual TLS/H2 observations depend on server negotiation and the request path.
+
+### API and transport options
+
+| API / option | Behavior |
 | --- | --- |
-| `enable(profile)` | Load the selected TLS/HTTP2 profile in the current clean process. It must run before importing `ssl`, `urllib3`, or `requests`. |
-| `auto(profile)` | If an IDE, debugger, or earlier import already initialized the process, restart a clean child process and activate the same profile. A normal script does not need an extra `if __name__ == "__main__":` guard. |
-| `enable_chrome110()` | Backward-compatible alias for `enable("chrome110")`. |
-| `disable_h2=True` | Force HTTP/1.1 only, useful for large streaming responses or sites where H2 is unnecessary. |
-| `alpn=["h2", "http/1.1"]` | Override the profile's default ALPN preference. |
-| `legacy_server_connect=True` | Permit connections to legacy TLS servers. It is enabled by default for compatibility. |
-| `auto_headers=True` | Explicitly inject browser-like default headers for the profile. It is disabled by default and does not replace the application `User-Agent`. |
-| `available_profiles()` | Return the 52 public profiles and their engines without activating TLS. |
-| `expected_ja4(profile)` | Return the expected JA4 value. |
-| `expected_h2(profile)` | Return the expected Akamai H2 fingerprint hash. |
-| `expected_h2_fingerprint(profile)` | Return the unhashed H2 settings, window, and frame-order description. |
-| `profile_hint(profile)` | Return the target client UA hint, header family, header order, recommended headers, and JA4H. |
-| `recommended_headers(profile)` | Return ordered recommended headers without applying them automatically. |
-| `ja4h_fingerprint(headers)` | Calculate JA4H from the exact header order, Cookie, and Referer values. |
-| `active_profile()` | Return the profile fixed for the current process. |
-| `active_engine()` | Return the engine backing the active profile. |
-| `diagnostics()` | Return version, OpenSSL, runtime path, ALPN, H2, and header configuration details. |
+| `enable(profile, ...)` / `install(profile, ...)` | Enable the global Requests patch; `install` is an alias. Returns the normalized profile name. |
+| `disable()` | Remove the global patch. Finish and close active work before switching profiles. |
+| `Session(profile, ...)` | Independent Requests-compatible session with the selected HTTPS transport. |
+| `Adapter(profile, ...)` | Mount on `https://` for an existing session. |
+| `browser_headers=False` | Session option; recommended browser headers are opt-in. |
+| `user_agent=None` | Session option; a string overrides UA, `"profile"` selects the hint. |
+| `pool_connections`, `pool_maxsize`, `pool_block`, `max_retries` | Session/Adapter pool and Requests retry settings. |
+| `tls_error_retry=True` | Transport TLS retry option on enable/Session/Adapter. Retries keep the selected profile. |
+| `legacy_server_connect=False` | Optional compatibility for legacy TLS servers; enable only when needed. |
+| `allow_unsafe_legacy_renegotiation=False` | Optional legacy renegotiation compatibility; enable only when required by the target server. |
+| `available_profiles()` | Return the public-name-to-engine mapping. |
+| `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | Return hints without applying them. |
+| `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | Return bundled expected fingerprint values. |
+| `active_profile()` / `diagnostics()` / `runtime_info()` | Inspect global patch state and runtime; `runtime_info()` exposes the same diagnostic data. |
+| `fallback_used(response)` / `fallback_reason(response)` | Compatibility helpers returning `False` / `None` in 0.2.6; they do not measure fingerprint fidelity. |
 
-### Inspection and Hints
+### Version notes and known limits
 
-These calls do not activate TLS or modify a request:
+**0.2.6.post1** is a documentation-only post-release: bilingual usage, the complete profile catalogue and project links. Functional modules, profile data and native libraries are byte-identical to 0.2.6; only the version constant, package metadata and documentation change.
 
-```python
-profiles = tls_profile.available_profiles()
-profile = tls_profile.profile_hint("chrome136")
-headers = tls_profile.recommended_headers("chrome136")
-ja4 = tls_profile.expected_ja4("chrome136")
-h2 = tls_profile.expected_h2("chrome136")
-state = tls_profile.diagnostics()
+0.2.6 consolidates the accepted 0.2.5 candidates and corrects old Chromium recommended `priority` and `sec-ch-ua` brands/order. It includes Requests exception compatibility, CA-directory validation and H2 response, GOAWAY and push handling fixes from those candidates.
+
+ECH GREASE extension 65037 is not emitted for the Chrome/Firefox/Tor templates where it is still missing. Safari macOS H2 SETTINGS `8:1` awaits validation against a real-device capture. `360_7_5` is a legacy template and may not negotiate with modern servers. Profiles are templates with shared engines in some cases; a public name is not a guarantee of a distinct fingerprint or complete fidelity to a current browser. A successful HTTP response alone does not validate the observed fingerprint.
+
+This README targets the current scoped transport. Older documentation using `auto()`, `auto_headers`, `disable_h2`, a custom `alpn` argument to `enable()`, or `expected_h2_fingerprint()` describes APIs that are not exported by 0.2.6.
+
+## 中文
+
+`tls-profile` 为 Python Requests 提供 TLS ClientHello 和 HTTP/2 传输指纹。可以给现有 Requests 调用启用全局传输补丁，也可以在同一进程中用独立 Session 使用不同指纹。包内附带私有原生 TLS 扩展，继续使用环境中正常安装的 Requests 和 urllib3；标准 `ssl`、`_ssl` 保持原有行为。
+
+### 安装与支持环境
+
+```bash
+python -m pip install --upgrade tls-profile
+python -m pip install --upgrade "tls-profile[socks]"
 ```
 
-### Safety Boundaries
+第二条命令增加可选的 SOCKS 代理支持，HTTP/2 为默认依赖。
 
-- Default request headers and `User-Agent` are not changed.
-- Certificate verification, redirects, cookies, authentication, timeouts,
-  gzip, and normal exception behavior remain `requests` behavior.
-- HTTP proxy connections fall back to HTTP/1.1.
-- Non-idempotent requests are not automatically replayed after stale HTTP/2
-  connection errors.
-- HTTP/2 `stream=True` currently buffers the complete response body before
-  returning. Use `disable_h2=True` when H1 streaming behavior is required.
-- A TLS fingerprint alone does not guarantee access to protected services.
+| 平台 | 解释器 |
+| --- | --- |
+| Windows x86_64 | 常规 CPython 3.10–3.14 |
+| Linux x86_64，glibc 2.34+ | 常规 CPython 3.10–3.14 |
 
-## 维护文档
+依赖范围为 `requests>=2.31,<2.35`、`urllib3>=2.7,<2.9`、`h2>=4,<5`。每个平台 wheel 包含这五个 Python 版本的原生扩展。本版没有支持 PyPy、free-threaded CPython、ARM、musl/Alpine 或 macOS 主机的原生 wheel。Safari/iOS profile 描述的是目标客户端指纹，不表示库可以运行在该操作系统上。
 
-- [GitHub 快速推送指南](GITHUB_PUSH_CN.md)
+### 1. 保留现有 Requests 调用
 
----
+允许先导入 `ssl`、`urllib3` 或 `requests`，在需要使用指定指纹的请求之前调用 `enable()` 即可。
 
-## Maintenance
+```python
+import requests
+import tls_profile
 
-- [Quick GitHub push guide](GITHUB_PUSH_CN.md)
+tls_profile.enable("chrome136")
+try:
+    with requests.Session() as session:
+        response = session.get("https://tls.peet.ws/api/all", timeout=20)
+        response.raise_for_status()
+        data = response.json()
+        print("JA4:", data["tls"]["ja4"])
+        print("H2:", data.get("http2", {}).get("akamai_fingerprint"))
+finally:
+    tls_profile.disable()
+```
+
+普通 `requests.get()`、`requests.post()` 和 `requests.Session()` 请求都可以使用补丁，已有的标准 Requests Session 在发送 HTTPS 请求时升级传输层。请求头、User-Agent、Cookie、认证和业务构造请求的逻辑仍由业务控制，普通 HTTP 请求沿用 Requests 传输层。
+
+全局补丁同一时间只有一个活动 profile。切换时先完成请求，读完或关闭响应并关闭 Session，再 `disable()`、`enable()`。不要在并发任务之间竞争切换全局 profile；需要多个指纹时使用独立 Session。
+
+### 2. 独立 Session 与同进程多指纹
+
+```python
+import tls_profile
+
+with tls_profile.Session("chrome136") as chrome, tls_profile.Session("firefox135") as firefox:
+    for name, session in [("chrome136", chrome), ("firefox135", firefox)]:
+        response = session.get("https://tls.peet.ws/api/all", timeout=20)
+        response.raise_for_status()
+        print(name, response.json()["tls"]["ja4"])
+```
+
+不同 Session 使用独立 Adapter、连接池和 TLS context。该模式不要叠加全局 `enable()`，已启用的全局补丁会接管 Adapter 的 profile。进程池 worker 可能复用，应在每个任务内部创建并关闭独立 Session，避免任务之间残留 profile。Windows 启动多进程时按标准用法加上 `if __name__ == "__main__":`。
+
+### 3. 向现有 Requests Session 挂载 Adapter
+
+```python
+import requests
+import tls_profile
+
+with requests.Session() as session:
+    session.mount("https://", tls_profile.Adapter("chrome136"))
+    response = session.get("https://tls.peet.ws/api/all", timeout=20)
+    response.raise_for_status()
+    print(response.json()["tls"]["ja4"])
+```
+
+### 4. 查询推荐头，或显式选择应用
+
+推荐头只告诉调用方该指纹建议使用哪些头；查询函数不会修改 Session 或请求。`recommended_headers()` 默认不包含 User-Agent，传入 `include_user_agent=True` 时加入可用的 UA 提示，通用 profile 的 UA 提示可能为 `None`。
+
+```python
+import tls_profile
+
+print(tls_profile.user_agent_hint("chrome136"))
+print(tls_profile.recommended_headers("chrome136"))
+print(tls_profile.recommended_headers("chrome136", include_user_agent=True))
+```
+
+`Session(profile)` 默认保留 Requests 普通默认头，`enable()` 保留业务请求头。只有显式指定 `browser_headers=True`，才用推荐头和 UA 提示初始化 Session；单次请求传入的头优先于 Session 默认值。
+
+```python
+import tls_profile
+
+with tls_profile.Session("chrome136", browser_headers=True) as session:
+    response = session.get(
+        "https://tls.peet.ws/api/all",
+        headers={"User-Agent": "my-service/1.0", "X-Request-ID": "demo"},
+        timeout=20,
+    )
+    response.raise_for_status()
+    print(response.status_code)
+```
+
+只设置 UA 可以使用 `Session("chrome136", user_agent="my-service/1.0")`，`user_agent="profile"` 则选择提示值。推荐的 `Accept-Encoding` 会按当前环境安装的解码器过滤，安装可选的 Brotli/Zstandard 解码器后提示值可能变化。调用方应根据 API 请求或浏览器导航场景选择合适的头。
+
+### 5. 代理与 Requests 常用参数
+
+```python
+import tls_profile
+
+with tls_profile.Session("chrome136") as session:
+    response = session.get(
+        "https://tls.peet.ws/api/all",
+        proxies={"https": "socks5h://127.0.0.1:1080"},
+        timeout=(10, 30),
+    )
+    response.raise_for_status()
+    print(response.json()["tls"]["ja4"])
+```
+
+代理需自行启动，SOCKS 需安装 `socks` extra。HTTP 代理使用 Requests 标准 `proxies` 参数，地址为 `http://host:port`。`params`、`json`、`data`、`cookies`、`auth`、`verify`、`cert`、`allow_redirects`、`stream` 等沿用 Requests 用法；流式响应使用完需关闭。声明 H2 的 profile 在服务器支持时协商 HTTP/2，否则使用 HTTP/1.1。异常按标准 `requests.exceptions.RequestException` 处理，H2 响应正文不完整时为 `ChunkedEncodingError`。
+
+### 6. 查询指纹与补丁状态
+
+```python
+import tls_profile
+
+profiles = tls_profile.available_profiles()  # 字典：公开名称 -> runtime engine
+print(len(profiles))  # 52
+for name, engine in sorted(profiles.items()):
+    print(name, engine)
+
+print(tls_profile.expected_ja4("chrome136"))
+print(tls_profile.expected_h2("chrome136"))       # 原始 Akamai H2 指纹字符串
+print(tls_profile.expected_h2_hash("chrome136"))  # 上述字符串的 MD5
+print(tls_profile.active_profile())              # 全局补丁 profile 或 None
+print(tls_profile.diagnostics())                 # 版本、路径、patched 状态
+```
+
+没有 H2 的 profile，`expected_h2()`、`expected_h2_hash()` 返回 `None`。`diagnostics()["patched"]` 只表示全局 Requests 补丁是否启用，仅用独立 Session 时仍为 `False`。预期值是包内基线，实际观测结果受服务端协商和请求路径影响。
+
+### 主要 API 与传输选项
+
+| API / 参数 | 含义 |
+| --- | --- |
+| `enable(profile, ...)` / `install(profile, ...)` | 启用全局 Requests 补丁，`install` 是别名，返回规范化的 profile 名称。 |
+| `disable()` | 移除全局补丁，切换前需先完成并关闭活动请求。 |
+| `Session(profile, ...)` | 使用指定 HTTPS 传输层的独立 Session，保留 Requests 用法。 |
+| `Adapter(profile, ...)` | 挂载到已有 Session 的 `https://`。 |
+| `browser_headers=False` | Session 参数，显式开启才应用推荐头。 |
+| `user_agent=None` | Session 参数，字符串指定 UA，`"profile"` 选择提示值。 |
+| `pool_connections`、`pool_maxsize`、`pool_block`、`max_retries` | Session/Adapter 的连接池和 Requests 重试配置。 |
+| `tls_error_retry=True` | enable/Session/Adapter 的 TLS 重试选项，保持所选 profile。 |
+| `legacy_server_connect=False` | 可选的旧式 TLS 服务端兼容开关，仅在需要时启用。 |
+| `allow_unsafe_legacy_renegotiation=False` | 可选的旧式重协商兼容开关，仅在目标服务端要求时启用。 |
+| `available_profiles()` | 查询完整公开名称及 engine 映射。 |
+| `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | 查询 UA 与推荐头，不自动应用。 |
+| `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | 查询包内预期指纹值。 |
+| `active_profile()` / `diagnostics()` / `runtime_info()` | 查询全局补丁和运行环境，`runtime_info()` 提供同一套诊断信息。 |
+| `fallback_used(response)` / `fallback_reason(response)` | 0.2.6 中兼容返回 `False` / `None`，不能用来判断指纹是否完整匹配。 |
+
+### 版本说明与边界
+
+**0.2.6.post1** 为文档修订版，补齐中英文用法、全部指纹目录和项目链接。功能模块、profile 数据和原生库与 0.2.6 逐字节一致，仅版本常量、包元数据及文档变化。
+
+0.2.6 统一已验收的 0.2.5 候选，修复旧版 Chromium 推荐头的 `priority` 和 `sec-ch-ua` 品牌及顺序，并包含候选版本中 Requests 异常兼容、CA 目录校验、H2 正文、GOAWAY 和服务器推送处理等修复。
+
+Chrome/Firefox/Tor 模板仍有 ECH GREASE（扩展 65037）缺失，Safari macOS 的 H2 SETTINGS `8:1` 尚待真机抓包核对。`360_7_5` 为历史模板，可能无法与现代服务器协商。部分公开名称共享底层 engine；profile 名称不保证指纹彼此不同，也不代表已完整复现对应最新版浏览器。HTTP 请求成功不能单独证明指纹匹配。
+
+本文对应当前私有传输实现。旧文档中的 `auto()`、`auto_headers`、`disable_h2`、传给 `enable()` 的自定义 `alpn`、`expected_h2_fingerprint()` 等 API 不由 0.2.6 导出。
+
+<a id="all-profiles"></a>
+
+## All available profiles / 全部可用指纹（52）
+
+These are the exact public names accepted by 0.2.6 on both platforms. Pass the public name to `enable()`, `Session()` or `Adapter()`. Names ending in `_auto` are fixed named templates, not automatic browser detection or updates.
+
+以下为 0.2.6 两个平台均接受的全部公开名称，传给 `enable()`、`Session()` 或 `Adapter()` 即可。`_auto` 是模板名称的一部分，不会自动检测或更新浏览器。
+
+| Family / 类别 | Profiles / 可用名称 |
+| --- | --- |
+| Chrome / Edge / 360 | `360_11`, `360_7_5`, `chrome110`, `chrome120`, `chrome136`, `chrome150`, `chrome158`, `edge99`, `edge101`, `edge157` |
+| Firefox / Tor | `firefox120_auto`, `firefox133`, `firefox135`, `firefox144`, `firefox148`, `tor145` |
+| Safari / iOS | `ios12_1`, `ios13`, `ios14`, `ios_app13`, `safari16_auto`, `safari180_ios`, `safari18_macos`, `safari26_macos`, `safari_ios26`, `safari_ios_18_0`, `safari_ios_26_0` |
+| Android / OkHttp | `android11_okhttp`, `okhttp4_android_7`, `okhttp4_android_8`, `okhttp4_android_9`, `okhttp4_android_10` |
+| App templates / 应用模板 | `mesh_android2`, `mesh_ios2`, `mms_ios` |
+| Language clients / 语言客户端 | `dotnet8_openssl`, `go_net_http`, `java8_jsse`, `java17_jsse`, `node_h1`, `node_h2`, `python_stock` |
+| TLS libraries / TLS 库 | `boringssl`, `curl_openssl`, `gnutls`, `mbedtls`, `openssl_1_0_2`, `openssl_1_1_1`, `rustls`, `wolfssl` |
+| Windows Schannel | `windows_curl_schannel`, `windows_dotnet_schannel` |
+
+The complete engine, TLS version, ALPN, expected JA4 and H2 values for every profile are in [PROFILES.md](https://github.com/CHNwangyu/tls-profile/blob/main/docs/PROFILES.md), [profiles.json](https://github.com/CHNwangyu/tls-profile/blob/main/docs/profiles.json) and [profiles.csv](https://github.com/CHNwangyu/tls-profile/blob/main/docs/profiles.csv).
+
+每个 profile 对应的 engine、TLS 版本、ALPN、预期 JA4 和 H2 完整值见上述目录。列表从已发布 0.2.6 wheel 的 `PROFILES.txt` 与 `PROFILE_METADATA.json` 提取；`available_profiles()` 是运行时查询入口。
