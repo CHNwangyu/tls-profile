@@ -4,11 +4,11 @@
 
 [PyPI](https://pypi.org/project/tls-profile/) · [GitHub](https://github.com/CHNwangyu/tls-profile)
 
-**0.2.8: Windows x86_64 and Linux x86_64 have been tested on CPython 3.10–3.15. Linux aarch64 has passed the interpreter/fingerprint matrix under QEMU; physical ARM hardware acceptance remains outstanding. Linux wheels require glibc 2.28+.**
+**0.2.9 adds native macOS Intel and Apple Silicon wheels for regular CPython 3.10–3.15. Both architectures were tested on macOS 15.8.2; binaries target macOS 11.0+, whose runtime has not been tested. Windows x86_64 and Linux x86_64 have been tested on CPython 3.10–3.15. Linux aarch64 has passed the interpreter/fingerprint matrix under QEMU; physical ARM hardware acceptance remains outstanding. Linux wheels require glibc 2.28+.**
 
-**0.2.8：Windows x86_64、Linux x86_64 已完成 CPython 3.10–3.15 测试；Linux aarch64 的解释器及指纹矩阵已在 QEMU 下通过，仍待 ARM 真机验收。Linux wheel 要求 glibc 2.28+。**
+**0.2.9 新增 macOS Intel 与 Apple Silicon 原生 wheel，支持常规 CPython 3.10–3.15。两种架构均在 macOS 15.8.2 实测，二进制兼容目标为 macOS 11.0+，尚未在 11.0 系统实测。Windows x86_64、Linux x86_64 已完成 CPython 3.10–3.15 测试；Linux aarch64 的解释器及指纹矩阵已在 QEMU 下通过，仍待 ARM 真机验收。Linux wheel 要求 glibc 2.28+。**
 
-Documentation for **0.2.8** / 本文对应 **0.2.8**。Windows and Linux share the same public API and 52 profile names / Windows 与 Linux 使用相同公开 API 和 52 个 profile 名称。
+Documentation for **0.2.9** / 本文对应 **0.2.9**。Windows, Linux and macOS share the same public API and 52 profile names / Windows、Linux 与 macOS 使用相同公开 API 和 52 个 profile 名称。
 
 ## English
 
@@ -23,15 +23,17 @@ python -m pip install --upgrade "tls-profile[socks]"
 
 The second command adds optional SOCKS proxy support. HTTP/2 is a default dependency.
 
-Install this release explicitly with `python -m pip install --upgrade "tls-profile==0.2.8"`. pip selects the wheel for your platform and architecture.
+Install this release explicitly with `python -m pip install --upgrade "tls-profile==0.2.9"`. pip selects the wheel for your platform and architecture.
 
 | Platform | Interpreter |
 | --- | --- |
+| macOS 11.0+ x86_64 (Intel) | Regular CPython 3.10–3.15 |
+| macOS 11.0+ arm64 (Apple Silicon) | Regular CPython 3.10–3.15 |
 | Windows x86_64 | Regular CPython 3.10–3.15 |
 | Linux x86_64, glibc 2.28+ | Regular CPython 3.10–3.15 |
 | Linux aarch64, glibc 2.28+ (QEMU tested; physical hardware pending) | Regular CPython 3.10–3.15 |
 
-Dependencies: `requests>=2.31,<2.35`, `urllib3>=2.7,<2.9`, `h2>=4,<5`. Each platform wheel contains native extensions for all six supported Python versions. PyPy, free-threaded CPython, Windows ARM64, 32-bit systems, musl/Alpine and macOS hosts have no supported native wheel in this release. A Safari/iOS profile describes the remote client fingerprint; it does not imply that the package runs on that operating system.
+Dependencies: `requests>=2.31,<2.35`, `urllib3>=2.7,<2.9`, `h2>=4,<5`. Each platform wheel contains native extensions for all six supported Python versions. PyPy, free-threaded CPython, Windows ARM64, 32-bit systems, musl/Alpine have no supported native wheel in this release. macOS was tested on 15.8.2 on both architectures; 11.0 is the binary deployment target, not a tested runtime. pip selects the architecture of your Python interpreter (including x86_64 Python under Rosetta). Safari/iOS profiles describe client fingerprints; iOS hosts are not supported.
 
 ### 1. Keep existing Requests calls
 
@@ -169,9 +171,11 @@ print(tls_profile.diagnostics())                 # versions, paths, patched stat
 | `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | Return hints without applying them. |
 | `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | Return bundled expected fingerprint values. |
 | `active_profile()` / `diagnostics()` / `runtime_info()` | Inspect global patch state and runtime; `runtime_info()` exposes the same diagnostic data. |
-| `fallback_used(response)` / `fallback_reason(response)` | Compatibility helpers returning `False` / `None` in 0.2.8; they do not measure fingerprint fidelity. |
+| `fallback_used(response)` / `fallback_reason(response)` | Compatibility helpers returning `False` / `None` in 0.2.9; they do not measure fingerprint fidelity. |
 
 ### Version notes and known limits
+
+**0.2.9** adds native macOS Intel/Apple Silicon support, six CPython ABI bridges per wheel, and Darwin native-library loading. All 52 profiles and recommended headers are shared across five wheels; Windows/Linux native binaries and functional transport/header code remain unchanged from 0.2.8. macOS checks cover all six ABI imports, 56 transport tests and all 52 live HTTPS fingerprints/headers on Python 3.15, plus Python 3.10 smoke tests.
 
 **0.2.8** fills all-profile header guidance, adds `header_hint_info()` provenance, corrects version-dependent compression/Accept/Fetch metadata and Safari 26 iOS UA, and preserves the opt-in behavior. TLS templates, transport and native binaries are unchanged from 0.2.7.
 
@@ -183,7 +187,7 @@ print(tls_profile.diagnostics())                 # versions, paths, patched stat
 
 ECH GREASE extension 65037 is not emitted for the Chrome/Firefox/Tor templates where it is still missing. Safari macOS H2 SETTINGS `8:1` awaits validation against a real-device capture. `360_7_5` is a legacy template and may not negotiate with modern servers. Profiles are templates with shared engines in some cases; a public name is not a guarantee of a distinct fingerprint or complete fidelity to a current browser. A successful HTTP response alone does not validate the observed fingerprint.
 
-This README targets the current scoped transport. Older documentation using `auto()`, `auto_headers`, `disable_h2`, a custom `alpn` argument to `enable()`, or `expected_h2_fingerprint()` describes APIs that are not exported by 0.2.8.
+This README targets the current scoped transport. Older documentation using `auto()`, `auto_headers`, `disable_h2`, a custom `alpn` argument to `enable()`, or `expected_h2_fingerprint()` describes APIs that are not exported by 0.2.9.
 
 ## 中文
 
@@ -198,17 +202,19 @@ python -m pip install --upgrade "tls-profile[socks]"
 
 第二条命令增加可选的 SOCKS 代理支持，HTTP/2 为默认依赖。
 
-指定本版安装：`python -m pip install --upgrade "tls-profile==0.2.8"`。pip 会按系统和架构选择对应 wheel。
+指定本版安装：`python -m pip install --upgrade "tls-profile==0.2.9"`。pip 会按系统和架构选择对应 wheel。
 
 Linux glibc 2.28+ 扩大了 Rocky/Alma/RHEL 8、Ubuntu 20.04、Debian 11 等系统的兼容范围；仍需安装受支持的 CPython。CentOS 7、Amazon Linux 2 和 Alpine 不在本版支持范围。实际验收环境为 manylinux glibc 2.28 与较新 Ubuntu，并未逐个发行版验收。
 
 | 平台 | 解释器 |
 | --- | --- |
+| macOS 11.0+ x86_64（Intel） | 常规 CPython 3.10–3.15 |
+| macOS 11.0+ arm64（Apple Silicon） | 常规 CPython 3.10–3.15 |
 | Windows x86_64 | 常规 CPython 3.10–3.15 |
 | Linux x86_64，glibc 2.28+ | 常规 CPython 3.10–3.15 |
 | Linux aarch64，glibc 2.28+（QEMU 已测，待真机验收） | 常规 CPython 3.10–3.15 |
 
-依赖范围为 `requests>=2.31,<2.35`、`urllib3>=2.7,<2.9`、`h2>=4,<5`。每个平台 wheel 包含这六个 Python 版本的原生扩展。本版没有支持 PyPy、free-threaded CPython、Windows ARM64、32 位系统、musl/Alpine 或 macOS 主机的原生 wheel。Safari/iOS profile 描述的是目标客户端指纹，不表示库可以运行在该操作系统上。
+依赖范围为 `requests>=2.31,<2.35`、`urllib3>=2.7,<2.9`、`h2>=4,<5`。每个平台 wheel 包含这六个 Python 版本的原生扩展。本版没有支持 PyPy、free-threaded CPython、Windows ARM64、32 位系统、musl/Alpine的原生 wheel。macOS 两种架构的实际测试系统为 15.8.2；11.0 为二进制部署目标，尚未运行验收。pip 根据 Python 解释器架构选择包，包括 Rosetta 下的 x86_64 Python。Safari/iOS profile 描述客户端指纹，不表示支持 iOS 主机。
 
 ### 1. 保留现有 Requests 调用
 
@@ -346,9 +352,11 @@ print(tls_profile.diagnostics())                 # 版本、路径、patched 状
 | `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | 查询 UA 与推荐头，不自动应用。 |
 | `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | 查询包内预期指纹值。 |
 | `active_profile()` / `diagnostics()` / `runtime_info()` | 查询全局补丁和运行环境，`runtime_info()` 提供同一套诊断信息。 |
-| `fallback_used(response)` / `fallback_reason(response)` | 0.2.8 中兼容返回 `False` / `None`，不能用来判断指纹是否完整匹配。 |
+| `fallback_used(response)` / `fallback_reason(response)` | 0.2.9 中兼容返回 `False` / `None`，不能用来判断指纹是否完整匹配。 |
 
 ### 版本说明与边界
+
+**0.2.9** 新增 macOS Intel/Apple Silicon 原生支持，每个 wheel 包含六个 CPython ABI 模块和 Darwin 私有库加载。五个平台共用全部 52 个指纹和推荐头；Windows/Linux 原生二进制、传输层及请求头功能代码与 0.2.8 一致。macOS 已验证六个 ABI 导入、Python 3.15 的 56 项传输测试及 52 个真实 HTTPS 指纹/请求头，并完成 Python 3.10 冒烟。
 
 **0.2.8** 补齐全部模板的推荐头说明，新增 `header_hint_info()` 来源查询，修正按版本区分的压缩、Accept、Fetch 元数据与 Safari 26 iOS UA。仍由调用方显式启用；TLS 模板、传输与原生二进制和 0.2.7 相同。
 
@@ -360,15 +368,15 @@ print(tls_profile.diagnostics())                 # 版本、路径、patched 状
 
 Chrome/Firefox/Tor 模板仍有 ECH GREASE（扩展 65037）缺失，Safari macOS 的 H2 SETTINGS `8:1` 尚待真机抓包核对。`360_7_5` 为历史模板，可能无法与现代服务器协商。部分公开名称共享底层 engine；profile 名称不保证指纹彼此不同，也不代表已完整复现对应最新版浏览器。HTTP 请求成功不能单独证明指纹匹配。
 
-本文对应当前私有传输实现。旧文档中的 `auto()`、`auto_headers`、`disable_h2`、传给 `enable()` 的自定义 `alpn`、`expected_h2_fingerprint()` 等 API 不由 0.2.8 导出。
+本文对应当前私有传输实现。旧文档中的 `auto()`、`auto_headers`、`disable_h2`、传给 `enable()` 的自定义 `alpn`、`expected_h2_fingerprint()` 等 API 不由 0.2.9 导出。
 
 <a id="all-profiles"></a>
 
 ## All available profiles / 全部可用指纹（52）
 
-These are the exact public names accepted by 0.2.8 on all supported platforms. Pass the public name to `enable()`, `Session()` or `Adapter()`. Names ending in `_auto` are fixed named templates, not automatic browser detection or updates.
+These are the exact public names accepted by 0.2.9 on all supported platforms. Pass the public name to `enable()`, `Session()` or `Adapter()`. Names ending in `_auto` are fixed named templates, not automatic browser detection or updates.
 
-以下为 0.2.8 所有支持平台均接受的全部公开名称，传给 `enable()`、`Session()` 或 `Adapter()` 即可。`_auto` 是模板名称的一部分，不会自动检测或更新浏览器。
+以下为 0.2.9 所有支持平台均接受的全部公开名称，传给 `enable()`、`Session()` 或 `Adapter()` 即可。`_auto` 是模板名称的一部分，不会自动检测或更新浏览器。
 
 | Family / 类别 | Profiles / 可用名称 |
 | --- | --- |

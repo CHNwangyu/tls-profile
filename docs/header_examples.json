@@ -1,5 +1,5 @@
 {
-  "version": "0.2.8",
+  "version": "0.2.9",
   "context": "HTTPS top-level navigation for browser presets; GET example for HTTP clients; minimal application example otherwise. Host/cookies/auth/request-specific headers are supplied by the application.",
   "compression": "Examples show all gzip/deflate/br/zstd support; the API filters to installed urllib3 decoders. Python UA is illustrative of the Requests version used to generate this file.",
   "profiles": {

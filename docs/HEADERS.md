@@ -1,6 +1,6 @@
 # Header recommendations / 推荐请求头
 
-Version 0.2.8. All 52 profiles have explicit header guidance and provenance. / 52 个模板均有明确建议及来源。
+Version 0.2.9. All 52 profiles have explicit header guidance and provenance. / 52 个模板均有明确建议及来源。
 
 These are opt-in examples, not a claim of full real-browser captures. Browser examples assume a direct HTTPS top-level navigation (`Sec-Fetch-Site: none`). Change Fetch metadata for other origins/subresources. Cookie, Authorization, Origin, Referer, Host and request-body headers depend on business context and are never fabricated. / 这些是显式启用的示例，浏览器头按直接 HTTPS 顶层导航；跨站、资源、API 请求需调整。Cookie、鉴权、Origin、Referer、Host 和正文头由业务决定。
 

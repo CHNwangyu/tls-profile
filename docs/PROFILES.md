@@ -1,4 +1,4 @@
-# All fingerprints / 全部指纹：tls-profile 0.2.8
+# All fingerprints / 全部指纹：tls-profile 0.2.9
 
 [Usage / 用法](https://github.com/CHNwangyu/tls-profile#english) · [JSON](profiles.json) · [CSV](profiles.csv)
 
@@ -127,3 +127,7 @@ ECH GREASE extension 65037 remains incomplete in Chrome/Firefox/Tor templates; S
 ## Header guidance / 推荐请求头
 
 [All 52 header examples and provenance / 52 个推荐头示例及来源](HEADERS.md). TLS/H2 baselines are unchanged from 0.2.7; HTTP guidance now covers every template, including explicitly marked minimal application examples. / TLS 与 H2 基线与 0.2.7 相同；现有全部模板均附有请求头建议，最小应用示例已明确标注。
+
+## Native platforms / 原生平台
+
+Version 0.2.9 adds macOS x86_64 and arm64; all five wheels share these same 52 profile templates and header guidance. Both Mac architectures were tested on macOS 15.8.2, with a binary deployment target of 11.0+. / 0.2.9 新增 macOS x86_64 与 arm64；五个平台共用这里的 52 个模板与推荐头。两种 Mac 架构均在 15.8.2 实测，二进制部署目标为 11.0+。
