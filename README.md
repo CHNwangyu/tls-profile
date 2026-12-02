@@ -4,7 +4,11 @@
 
 [PyPI](https://pypi.org/project/tls-profile/) · [GitHub](https://github.com/CHNwangyu/tls-profile)
 
-Documentation for **0.2.6 / 0.2.6.post1** / 本文对应 **0.2.6 / 0.2.6.post1**。Windows and Linux share the same public API and 52 profile names / Windows 与 Linux 使用相同公开 API 和 52 个 profile 名称。
+**0.2.8: Windows x86_64 and Linux x86_64 have been tested on CPython 3.10–3.15. Linux aarch64 has passed the interpreter/fingerprint matrix under QEMU; physical ARM hardware acceptance remains outstanding. Linux wheels require glibc 2.28+.**
+
+**0.2.8：Windows x86_64、Linux x86_64 已完成 CPython 3.10–3.15 测试；Linux aarch64 的解释器及指纹矩阵已在 QEMU 下通过，仍待 ARM 真机验收。Linux wheel 要求 glibc 2.28+。**
+
+Documentation for **0.2.8** / 本文对应 **0.2.8**。Windows and Linux share the same public API and 52 profile names / Windows 与 Linux 使用相同公开 API 和 52 个 profile 名称。
 
 ## English
 
@@ -19,12 +23,15 @@ python -m pip install --upgrade "tls-profile[socks]"
 
 The second command adds optional SOCKS proxy support. HTTP/2 is a default dependency.
 
+Install this release explicitly with `python -m pip install --upgrade "tls-profile==0.2.8"`. pip selects the wheel for your platform and architecture.
+
 | Platform | Interpreter |
 | --- | --- |
-| Windows x86_64 | Regular CPython 3.10–3.14 |
-| Linux x86_64, glibc 2.34+ | Regular CPython 3.10–3.14 |
+| Windows x86_64 | Regular CPython 3.10–3.15 |
+| Linux x86_64, glibc 2.28+ | Regular CPython 3.10–3.15 |
+| Linux aarch64, glibc 2.28+ (QEMU tested; physical hardware pending) | Regular CPython 3.10–3.15 |
 
-Dependencies: `requests>=2.31,<2.35`, `urllib3>=2.7,<2.9`, `h2>=4,<5`. Each platform wheel contains native extensions for all five supported Python versions. PyPy, free-threaded CPython, ARM, musl/Alpine and macOS hosts have no supported native wheel in this release. A Safari/iOS profile describes the remote client fingerprint; it does not imply that the package runs on that operating system.
+Dependencies: `requests>=2.31,<2.35`, `urllib3>=2.7,<2.9`, `h2>=4,<5`. Each platform wheel contains native extensions for all six supported Python versions. PyPy, free-threaded CPython, Windows ARM64, 32-bit systems, musl/Alpine and macOS hosts have no supported native wheel in this release. A Safari/iOS profile describes the remote client fingerprint; it does not imply that the package runs on that operating system.
 
 ### 1. Keep existing Requests calls
 
@@ -79,11 +86,12 @@ with requests.Session() as session:
 
 ### 4. Read recommended headers or explicitly opt in
 
-Header helpers are recommendations for the caller. They do not change any session or request. `recommended_headers()` omits User-Agent by default; pass `include_user_agent=True` to include its hint when available. A UA hint may be `None` for generic profiles.
+Header helpers are recommendations for the caller. They do not change any session or request. `recommended_headers()` omits User-Agent by default; pass `include_user_agent=True` to include its hint when available. Every profile has explicit guidance: 24 browser navigation presets, 9 HTTP client examples and 19 minimal HTTP examples. UA hints are available for 32 profiles; the remaining 20 require an application UA because a TLS template alone does not identify an HTTP client. Use `header_hint_info(profile)` to inspect sources and limitations. See [header guidance for all 52 profiles](https://github.com/CHNwangyu/tls-profile/blob/main/docs/HEADERS.md).
 
 ```python
 import tls_profile
 
+print(tls_profile.header_hint_info("chrome136"))
 print(tls_profile.user_agent_hint("chrome136"))
 print(tls_profile.recommended_headers("chrome136"))
 print(tls_profile.recommended_headers("chrome136", include_user_agent=True))
@@ -157,12 +165,17 @@ print(tls_profile.diagnostics())                 # versions, paths, patched stat
 | `legacy_server_connect=False` | Optional compatibility for legacy TLS servers; enable only when needed. |
 | `allow_unsafe_legacy_renegotiation=False` | Optional legacy renegotiation compatibility; enable only when required by the target server. |
 | `available_profiles()` | Return the public-name-to-engine mapping. |
+| `header_hint_info(profile)` | Return source URLs, snapshot hashes, example category and limitations / 返回来源、快照哈希、示例类型与限制。 |
 | `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | Return hints without applying them. |
 | `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | Return bundled expected fingerprint values. |
 | `active_profile()` / `diagnostics()` / `runtime_info()` | Inspect global patch state and runtime; `runtime_info()` exposes the same diagnostic data. |
-| `fallback_used(response)` / `fallback_reason(response)` | Compatibility helpers returning `False` / `None` in 0.2.6; they do not measure fingerprint fidelity. |
+| `fallback_used(response)` / `fallback_reason(response)` | Compatibility helpers returning `False` / `None` in 0.2.8; they do not measure fingerprint fidelity. |
 
 ### Version notes and known limits
+
+**0.2.8** fills all-profile header guidance, adds `header_hint_info()` provenance, corrects version-dependent compression/Accept/Fetch metadata and Safari 26 iOS UA, and preserves the opt-in behavior. TLS templates, transport and native binaries are unchanged from 0.2.7.
+
+**0.2.7** added regular CPython 3.15 native bridges on Windows and Linux, rebuilds Linux native libraries against glibc 2.28, and adds an aarch64 wheel. All three wheels contain cp310–cp315 bridges. Windows and Linux x86_64 have passed installed-wheel tests; Linux ARM64 has passed the interpreter/fingerprint matrix under QEMU user emulation and still needs an ARM cloud-instance acceptance test. The 52 profile templates and application header behavior are unchanged.
 
 **0.2.6.post1** is a documentation-only post-release: bilingual usage, the complete profile catalogue and project links. Functional modules, profile data and native libraries are byte-identical to 0.2.6; only the version constant, package metadata and documentation change.
 
@@ -170,7 +183,7 @@ print(tls_profile.diagnostics())                 # versions, paths, patched stat
 
 ECH GREASE extension 65037 is not emitted for the Chrome/Firefox/Tor templates where it is still missing. Safari macOS H2 SETTINGS `8:1` awaits validation against a real-device capture. `360_7_5` is a legacy template and may not negotiate with modern servers. Profiles are templates with shared engines in some cases; a public name is not a guarantee of a distinct fingerprint or complete fidelity to a current browser. A successful HTTP response alone does not validate the observed fingerprint.
 
-This README targets the current scoped transport. Older documentation using `auto()`, `auto_headers`, `disable_h2`, a custom `alpn` argument to `enable()`, or `expected_h2_fingerprint()` describes APIs that are not exported by 0.2.6.
+This README targets the current scoped transport. Older documentation using `auto()`, `auto_headers`, `disable_h2`, a custom `alpn` argument to `enable()`, or `expected_h2_fingerprint()` describes APIs that are not exported by 0.2.8.
 
 ## 中文
 
@@ -185,12 +198,17 @@ python -m pip install --upgrade "tls-profile[socks]"
 
 第二条命令增加可选的 SOCKS 代理支持，HTTP/2 为默认依赖。
 
+指定本版安装：`python -m pip install --upgrade "tls-profile==0.2.8"`。pip 会按系统和架构选择对应 wheel。
+
+Linux glibc 2.28+ 扩大了 Rocky/Alma/RHEL 8、Ubuntu 20.04、Debian 11 等系统的兼容范围；仍需安装受支持的 CPython。CentOS 7、Amazon Linux 2 和 Alpine 不在本版支持范围。实际验收环境为 manylinux glibc 2.28 与较新 Ubuntu，并未逐个发行版验收。
+
 | 平台 | 解释器 |
 | --- | --- |
-| Windows x86_64 | 常规 CPython 3.10–3.14 |
-| Linux x86_64，glibc 2.34+ | 常规 CPython 3.10–3.14 |
+| Windows x86_64 | 常规 CPython 3.10–3.15 |
+| Linux x86_64，glibc 2.28+ | 常规 CPython 3.10–3.15 |
+| Linux aarch64，glibc 2.28+（QEMU 已测，待真机验收） | 常规 CPython 3.10–3.15 |
 
-依赖范围为 `requests>=2.31,<2.35`、`urllib3>=2.7,<2.9`、`h2>=4,<5`。每个平台 wheel 包含这五个 Python 版本的原生扩展。本版没有支持 PyPy、free-threaded CPython、ARM、musl/Alpine 或 macOS 主机的原生 wheel。Safari/iOS profile 描述的是目标客户端指纹，不表示库可以运行在该操作系统上。
+依赖范围为 `requests>=2.31,<2.35`、`urllib3>=2.7,<2.9`、`h2>=4,<5`。每个平台 wheel 包含这六个 Python 版本的原生扩展。本版没有支持 PyPy、free-threaded CPython、Windows ARM64、32 位系统、musl/Alpine 或 macOS 主机的原生 wheel。Safari/iOS profile 描述的是目标客户端指纹，不表示库可以运行在该操作系统上。
 
 ### 1. 保留现有 Requests 调用
 
@@ -245,11 +263,12 @@ with requests.Session() as session:
 
 ### 4. 查询推荐头，或显式选择应用
 
-推荐头只告诉调用方该指纹建议使用哪些头；查询函数不会修改 Session 或请求。`recommended_headers()` 默认不包含 User-Agent，传入 `include_user_agent=True` 时加入可用的 UA 提示，通用 profile 的 UA 提示可能为 `None`。
+推荐头只告诉调用方该指纹建议使用哪些头；查询函数不会修改 Session 或请求。`recommended_headers()` 默认不包含 User-Agent，传入 `include_user_agent=True` 时加入可用的 UA 提示，52 个模板均有明确建议：24 个浏览器导航预设、9 个 HTTP 客户端示例、19 个最小 HTTP 示例。其中 32 个有 UA 提示；其余 20 个需要业务指定 UA，TLS 模板本身无法确定 HTTP 身份。使用 `header_hint_info(profile)` 查看来源与限制，详见[全部推荐头说明](https://github.com/CHNwangyu/tls-profile/blob/main/docs/HEADERS.md)。
 
 ```python
 import tls_profile
 
+print(tls_profile.header_hint_info("chrome136"))
 print(tls_profile.user_agent_hint("chrome136"))
 print(tls_profile.recommended_headers("chrome136"))
 print(tls_profile.recommended_headers("chrome136", include_user_agent=True))
@@ -323,12 +342,17 @@ print(tls_profile.diagnostics())                 # 版本、路径、patched 状
 | `legacy_server_connect=False` | 可选的旧式 TLS 服务端兼容开关，仅在需要时启用。 |
 | `allow_unsafe_legacy_renegotiation=False` | 可选的旧式重协商兼容开关，仅在目标服务端要求时启用。 |
 | `available_profiles()` | 查询完整公开名称及 engine 映射。 |
+| `header_hint_info(profile)` | Return source URLs, snapshot hashes, example category and limitations / 返回来源、快照哈希、示例类型与限制。 |
 | `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | 查询 UA 与推荐头，不自动应用。 |
 | `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | 查询包内预期指纹值。 |
 | `active_profile()` / `diagnostics()` / `runtime_info()` | 查询全局补丁和运行环境，`runtime_info()` 提供同一套诊断信息。 |
-| `fallback_used(response)` / `fallback_reason(response)` | 0.2.6 中兼容返回 `False` / `None`，不能用来判断指纹是否完整匹配。 |
+| `fallback_used(response)` / `fallback_reason(response)` | 0.2.8 中兼容返回 `False` / `None`，不能用来判断指纹是否完整匹配。 |
 
 ### 版本说明与边界
+
+**0.2.8** 补齐全部模板的推荐头说明，新增 `header_hint_info()` 来源查询，修正按版本区分的压缩、Accept、Fetch 元数据与 Safari 26 iOS UA。仍由调用方显式启用；TLS 模板、传输与原生二进制和 0.2.7 相同。
+
+**0.2.7**新增 Windows/Linux 常规 CPython 3.15 原生模块，Linux 原生库已按 glibc 2.28 重新构建，并新增 aarch64 wheel。三个包均包含 cp310–cp315 模块。Windows、Linux x86_64 已完成安装测试；Linux ARM64 的解释器及指纹矩阵已在 QEMU 用户态模拟下通过，仍需 ARM 云主机验收。52 个指纹模板及业务请求头处理规则保持一致。
 
 **0.2.6.post1** 为文档修订版，补齐中英文用法、全部指纹目录和项目链接。功能模块、profile 数据和原生库与 0.2.6 逐字节一致，仅版本常量、包元数据及文档变化。
 
@@ -336,15 +360,15 @@ print(tls_profile.diagnostics())                 # 版本、路径、patched 状
 
 Chrome/Firefox/Tor 模板仍有 ECH GREASE（扩展 65037）缺失，Safari macOS 的 H2 SETTINGS `8:1` 尚待真机抓包核对。`360_7_5` 为历史模板，可能无法与现代服务器协商。部分公开名称共享底层 engine；profile 名称不保证指纹彼此不同，也不代表已完整复现对应最新版浏览器。HTTP 请求成功不能单独证明指纹匹配。
 
-本文对应当前私有传输实现。旧文档中的 `auto()`、`auto_headers`、`disable_h2`、传给 `enable()` 的自定义 `alpn`、`expected_h2_fingerprint()` 等 API 不由 0.2.6 导出。
+本文对应当前私有传输实现。旧文档中的 `auto()`、`auto_headers`、`disable_h2`、传给 `enable()` 的自定义 `alpn`、`expected_h2_fingerprint()` 等 API 不由 0.2.8 导出。
 
 <a id="all-profiles"></a>
 
 ## All available profiles / 全部可用指纹（52）
 
-These are the exact public names accepted by 0.2.6 on both platforms. Pass the public name to `enable()`, `Session()` or `Adapter()`. Names ending in `_auto` are fixed named templates, not automatic browser detection or updates.
+These are the exact public names accepted by 0.2.8 on all supported platforms. Pass the public name to `enable()`, `Session()` or `Adapter()`. Names ending in `_auto` are fixed named templates, not automatic browser detection or updates.
 
-以下为 0.2.6 两个平台均接受的全部公开名称，传给 `enable()`、`Session()` 或 `Adapter()` 即可。`_auto` 是模板名称的一部分，不会自动检测或更新浏览器。
+以下为 0.2.8 所有支持平台均接受的全部公开名称，传给 `enable()`、`Session()` 或 `Adapter()` 即可。`_auto` 是模板名称的一部分，不会自动检测或更新浏览器。
 
 | Family / 类别 | Profiles / 可用名称 |
 | --- | --- |

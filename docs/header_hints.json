@@ -1,0 +1,1216 @@
+{
+  "360_11": {
+    "profile": "360_11",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "No reliable version-matched 360 header capture was found. Do not infer Chromium major from 360 product version or advertise modern UA-CH."
+    ]
+  },
+  "360_7_5": {
+    "profile": "360_7_5",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "No reliable version-matched 360 header capture was found. Do not infer Chromium major from 360 product version or advertise modern UA-CH."
+    ]
+  },
+  "android11_okhttp": {
+    "profile": "android11_okhttp",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt",
+        "sha256": "c920bb50dcb96b90a4724205ea1495ee91a4c402dcb4c549deb51dabdfe529d9"
+      }
+    ],
+    "notes": [
+      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+    ]
+  },
+  "boringssl": {
+    "profile": "boringssl",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim."
+    ]
+  },
+  "chrome110": {
+    "profile": "chrome110",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_110.0.5481.177_win10.yaml",
+        "sha256": "2414759c0b10f134332a848f7b387322bdf8c832ce24d5aa334ada892b2afb82"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "chrome120": {
+    "profile": "chrome120",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_120.0.6099.109_macOS.yaml",
+        "sha256": "70980ea8d532d6b1c546620e172447c001332fb9dd69bb09921e2c4e15e278cd"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "chrome136": {
+    "profile": "chrome136",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_136.0.7103.93.yaml",
+        "sha256": "9fd0f01ae32e03c740aa8d641e6025ab8d16bedaca4a5baa45bc720658759704"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "chrome150": {
+    "profile": "chrome150",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_150.0.7871.127_macOS.yaml",
+        "sha256": "fdbacde62ad8139a38a539d2cfb0f538bca92759794b8831f92a7e91dc220e0a"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "chrome158": {
+    "profile": "chrome158",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "curl_openssl": {
+    "profile": "curl_openssl",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/curl/curl/master/lib/http.c",
+        "sha256": "6989581309bd834c5026f37428f12859a99ea9ce11f868c23cd773cdbfa84106"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/curl/curl/master/src/tool_getparam.c",
+        "sha256": "4535a7f1ac2a603c467bb364a2039452aca7027cd2a3ca5db2dd4d8ec6f82aff"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "curl CLI and libcurl differ; version and --compressed are caller choices."
+    ]
+  },
+  "dotnet8_openssl": {
+    "profile": "dotnet8_openssl",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/dotnet/runtime/main/src/libraries/System.Net.Http/src/System/Net/Http/SocketsHttpHandler/HttpConnection.cs",
+        "sha256": "2a3aa2aef394bb04e359d7766f392f1fdbe84ef3fdb8285f81c314757cf18090"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "HttpClient does not have a universal default UA."
+    ]
+  },
+  "edge101": {
+    "profile": "edge101",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/edge_101.0.1210.47_win10.yaml",
+        "sha256": "69115e2bccbed2c3e44207f84dc742ff5b64f6598a9fd1fbcf78d30723c56c6a"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "edge157": {
+    "profile": "edge157",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "edge99": {
+    "profile": "edge99",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc",
+        "sha256": "f88cff538591beddf2536c3d2bb22a8313846171de2070c15ffd3b0bd5a970ef"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/edge_99.0.1150.30_win10.yaml",
+        "sha256": "10f5ff3bc739ebdd3aeb0ec82d118fa372821628f31364366768d66d9d25c0a5"
+      }
+    ],
+    "notes": [
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+    ]
+  },
+  "firefox120_auto": {
+    "profile": "firefox120_auto",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_120_0_RELEASE/modules/libpref/init/all.js",
+        "sha256": "f28294ddba93b2ae6f9b85633d682097011c3c29ac073deba0e7143463cbc3be"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      }
+    ],
+    "notes": [
+      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+    ]
+  },
+  "firefox133": {
+    "profile": "firefox133",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js",
+        "sha256": "3ccaba5091b4fcc2052af505144cf18ca7a68a269bb1a8cdc396953ffa5a2e26"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_133.0.3_linux.yaml",
+        "sha256": "cd9312e5e5c8f379019bfcd1595f673ec7d417b7272267cf935f1aa364ec32f5"
+      }
+    ],
+    "notes": [
+      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+    ]
+  },
+  "firefox135": {
+    "profile": "firefox135",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js",
+        "sha256": "3ccaba5091b4fcc2052af505144cf18ca7a68a269bb1a8cdc396953ffa5a2e26"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_135.0.1_linux.yaml",
+        "sha256": "5971da9211e3cf3f3a75649478c5aaf08149fd3ce48cd7fe29a2a25322b139b5"
+      }
+    ],
+    "notes": [
+      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+    ]
+  },
+  "firefox144": {
+    "profile": "firefox144",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js",
+        "sha256": "3ccaba5091b4fcc2052af505144cf18ca7a68a269bb1a8cdc396953ffa5a2e26"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_144.0.0_linux.yaml",
+        "sha256": "284a6d888819a317a3602d37d05111ad00c5bb960ca7aae801630a8fccc9c8b0"
+      }
+    ],
+    "notes": [
+      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+    ]
+  },
+  "firefox148": {
+    "profile": "firefox148",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js",
+        "sha256": "3ccaba5091b4fcc2052af505144cf18ca7a68a269bb1a8cdc396953ffa5a2e26"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      }
+    ],
+    "notes": [
+      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+    ]
+  },
+  "gnutls": {
+    "profile": "gnutls",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim."
+    ]
+  },
+  "go_net_http": {
+    "profile": "go_net_http",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/master/src/net/http/request.go",
+        "sha256": "6b5b7d8c3050408e2a8228c2a6ee6dd3d4a99b46c60cc0d304ead88d17a77dc9"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/master/src/net/http/transport.go",
+        "sha256": "1026bec0ac82350e3e680ecbb3eb69fdac7208ff0a25a2a10955f52611afed72"
+      }
+    ],
+    "notes": [
+      "Go net/http default UA and GET gzip behavior. Request method, ranges and compression options can change actual headers."
+    ]
+  },
+  "ios12_1": {
+    "profile": "ios12_1",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "ios13": {
+    "profile": "ios13",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "ios14": {
+    "profile": "ios14",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "ios_app13": {
+    "profile": "ios_app13",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://developer.apple.com/documentation/foundation/urlrequest",
+        "sha256": "5d5bb4a8a61426de39c749973437e40e6c64b6ab7138d0dd26af1818e7d28446"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA."
+    ]
+  },
+  "java17_jsse": {
+    "profile": "java17_jsse",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/openjdk/jdk17u/master/src/java.base/share/classes/sun/net/www/protocol/http/HttpURLConnection.java",
+        "sha256": "312fdac615f90a83ac35374355ea33c28d91cf79b19c4aab262ff8f722247ef9"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openjdk/jdk17u/master/src/java.net.http/share/classes/jdk/internal/net/http/HttpRequestImpl.java",
+        "sha256": "782aa998df77740db6845555d1545c1af5ff68a769d05f1658d50aa80a7116d1"
+      }
+    ],
+    "notes": [
+      "Example chooses HttpURLConnection. Java 17 java.net.http instead sends Java-http-client/<runtime version>. JSSE alone does not specify HTTP headers. UA major-only hints are examples; substitute the real JRE version. Accept-Encoding identity is an explicit application choice, not an upstream default."
+    ]
+  },
+  "java8_jsse": {
+    "profile": "java8_jsse",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/sun/net/www/protocol/http/HttpURLConnection.java",
+        "sha256": "c7db66d0035d07e2ab1df08468ba25d3b2518d91a7cff573209515f577c81d0a"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/openjdk/jdk17u/master/src/java.net.http/share/classes/jdk/internal/net/http/HttpRequestImpl.java",
+        "sha256": "782aa998df77740db6845555d1545c1af5ff68a769d05f1658d50aa80a7116d1"
+      }
+    ],
+    "notes": [
+      "Example chooses HttpURLConnection. Java 17 java.net.http instead sends Java-http-client/<runtime version>. JSSE alone does not specify HTTP headers. UA major-only hints are examples; substitute the real JRE version. Accept-Encoding identity is an explicit application choice, not an upstream default."
+    ]
+  },
+  "mbedtls": {
+    "profile": "mbedtls",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim."
+    ]
+  },
+  "mesh_android2": {
+    "profile": "mesh_android2",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://developer.apple.com/documentation/foundation/urlrequest",
+        "sha256": "5d5bb4a8a61426de39c749973437e40e6c64b6ab7138d0dd26af1818e7d28446"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA."
+    ]
+  },
+  "mesh_ios2": {
+    "profile": "mesh_ios2",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://developer.apple.com/documentation/foundation/urlrequest",
+        "sha256": "5d5bb4a8a61426de39c749973437e40e6c64b6ab7138d0dd26af1818e7d28446"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA."
+    ]
+  },
+  "mms_ios": {
+    "profile": "mms_ios",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://developer.apple.com/documentation/foundation/urlrequest",
+        "sha256": "5d5bb4a8a61426de39c749973437e40e6c64b6ab7138d0dd26af1818e7d28446"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA."
+    ]
+  },
+  "node_h1": {
+    "profile": "node_h1",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/nodejs/node/main/lib/internal/http/client.js",
+        "sha256": "1226492509b5d2aef1e6348e1a8dd13b609060c4556df7968914fb5f69838af3"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "Node core http/http2 does not imply fetch/Undici headers; the two APIs must not be mixed."
+    ]
+  },
+  "node_h2": {
+    "profile": "node_h2",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/nodejs/node/main/lib/internal/http2/core.js",
+        "sha256": "b4ae134d59d8192bf72f67122e99f0779f45f9e04d3b71b7b5f66da501af6708"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "Node core http/http2 does not imply fetch/Undici headers; the two APIs must not be mixed."
+    ]
+  },
+  "okhttp4_android_10": {
+    "profile": "okhttp4_android_10",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt",
+        "sha256": "c920bb50dcb96b90a4724205ea1495ee91a4c402dcb4c549deb51dabdfe529d9"
+      }
+    ],
+    "notes": [
+      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+    ]
+  },
+  "okhttp4_android_7": {
+    "profile": "okhttp4_android_7",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt",
+        "sha256": "c920bb50dcb96b90a4724205ea1495ee91a4c402dcb4c549deb51dabdfe529d9"
+      }
+    ],
+    "notes": [
+      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+    ]
+  },
+  "okhttp4_android_8": {
+    "profile": "okhttp4_android_8",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt",
+        "sha256": "c920bb50dcb96b90a4724205ea1495ee91a4c402dcb4c549deb51dabdfe529d9"
+      }
+    ],
+    "notes": [
+      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+    ]
+  },
+  "okhttp4_android_9": {
+    "profile": "okhttp4_android_9",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt",
+        "sha256": "c920bb50dcb96b90a4724205ea1495ee91a4c402dcb4c549deb51dabdfe529d9"
+      }
+    ],
+    "notes": [
+      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+    ]
+  },
+  "openssl_1_0_2": {
+    "profile": "openssl_1_0_2",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim."
+    ]
+  },
+  "openssl_1_1_1": {
+    "profile": "openssl_1_1_1",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim."
+    ]
+  },
+  "python_stock": {
+    "profile": "python_stock",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      }
+    ],
+    "notes": [
+      "Python Requests example; UA and supported encodings follow the installed Requests/urllib3, not a fixed Python TLS identity."
+    ]
+  },
+  "rustls": {
+    "profile": "rustls",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim."
+    ]
+  },
+  "safari16_auto": {
+    "profile": "safari16_auto",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "safari180_ios": {
+    "profile": "safari180_ios",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "safari18_macos": {
+    "profile": "safari18_macos",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "safari26_macos": {
+    "profile": "safari26_macos",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "safari_ios26": {
+    "profile": "safari_ios26",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "safari_ios_18_0": {
+    "profile": "safari_ios_18_0",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "safari_ios_26_0": {
+    "profile": "safari_ios_26_0",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json",
+        "sha256": "e04a88c2b64f9ee6fa56fdbc118e4c582b66cb16f977bc3b4ebad4f121301ac5"
+      },
+      {
+        "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+        "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      }
+    ],
+    "notes": [
+      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
+      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+    ]
+  },
+  "tor145": {
+    "profile": "tor145",
+    "kind": "browser-navigation",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md",
+        "sha256": "05555b0440f793b3ec4acdb513dfa4f2296dafd54a719dde0cebeaece6afce29"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json",
+        "sha256": "927eb4ba33f67270a933a190400464b50366efb664ff62a01184f9c86240ee10"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js",
+        "sha256": "3ccaba5091b4fcc2052af505144cf18ca7a68a269bb1a8cdc396953ffa5a2e26"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
+        "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/tor_14.5_macOS.yaml",
+        "sha256": "292bac1bf752ba3d9e5790ab986d31eeac9517e68c5002a0b5c570e6f575d816"
+      }
+    ],
+    "notes": [
+      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+    ]
+  },
+  "windows_curl_schannel": {
+    "profile": "windows_curl_schannel",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/curl/curl/master/lib/http.c",
+        "sha256": "6989581309bd834c5026f37428f12859a99ea9ce11f868c23cd773cdbfa84106"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/curl/curl/master/src/tool_getparam.c",
+        "sha256": "4535a7f1ac2a603c467bb364a2039452aca7027cd2a3ca5db2dd4d8ec6f82aff"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "curl CLI and libcurl differ; version and --compressed are caller choices."
+    ]
+  },
+  "windows_dotnet_schannel": {
+    "profile": "windows_dotnet_schannel",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/dotnet/runtime/main/src/libraries/System.Net.Http/src/System/Net/Http/SocketsHttpHandler/HttpConnection.cs",
+        "sha256": "2a3aa2aef394bb04e359d7766f392f1fdbe84ef3fdb8285f81c314757cf18090"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
+      "HttpClient does not have a universal default UA."
+    ]
+  },
+  "wolfssl": {
+    "profile": "wolfssl",
+    "kind": "minimal-http-example",
+    "evidence": "application-fallback",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md",
+        "sha256": "c5bc655d320a5036c7d0b2482408f465aa36e250a7a21d4f10f710b5d476454f"
+      }
+    ],
+    "notes": [
+      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim."
+    ]
+  }
+}

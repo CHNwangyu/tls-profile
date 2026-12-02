@@ -1,4 +1,4 @@
-# All fingerprints / 全部指纹：tls-profile 0.2.6
+# All fingerprints / 全部指纹：tls-profile 0.2.8
 
 [Usage / 用法](https://github.com/CHNwangyu/tls-profile#english) · [JSON](profiles.json) · [CSV](profiles.csv)
 
@@ -123,3 +123,7 @@ All **52** public names are extracted from the published Windows wheel and check
 | `wolfssl` | — | — |
 
 ECH GREASE extension 65037 remains incomplete in Chrome/Firefox/Tor templates; Safari macOS H2 SETTINGS `8:1` is pending real-device capture validation. `360_7_5` may not connect to modern servers. These are template and validation limits. / Chrome/Firefox/Tor 尚有 ECH GREASE 缺失，Safari macOS 的 `8:1` 尚待真机核对，`360_7_5` 可能无法连接现代服务端。
+
+## Header guidance / 推荐请求头
+
+[All 52 header examples and provenance / 52 个推荐头示例及来源](HEADERS.md). TLS/H2 baselines are unchanged from 0.2.7; HTTP guidance now covers every template, including explicitly marked minimal application examples. / TLS 与 H2 基线与 0.2.7 相同；现有全部模板均附有请求头建议，最小应用示例已明确标注。
