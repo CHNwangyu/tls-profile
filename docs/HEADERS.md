@@ -70,6 +70,8 @@ Accept-Encoding is limited to installed urllib3 decoders; identity means no cont
 | `windows_dotnet_schannel` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 | `wolfssl` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 
+[Full header values and UA examples for all 52 profiles / 全部推荐头值与 UA 示例](header_examples.json). Compression and Python UA depend on installed dependencies. / 压缩算法和 Python UA 随已安装依赖变化。
+
 ## Sources and limitations / 来源与限制
 
 Fetched public upstream sources and browser reference captures on 2026-12-02; each bundled entry stores the original URL and SHA256 of the fetched snapshot. These hashes identify research snapshots, not immutable URL content. Raw snapshots and failed lookups are preserved in local reports/headers-0.2.8/sources. / 公开源于 2026-12-02 获取；包内每条记录含原始 URL 及获取快照 SHA256，URL 未来可能变化。原始快照与失败查询保存在本地报告。

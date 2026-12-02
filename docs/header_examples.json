@@ -1,0 +1,658 @@
+{
+  "version": "0.2.8",
+  "context": "HTTPS top-level navigation for browser presets; GET example for HTTP clients; minimal application example otherwise. Host/cookies/auth/request-specific headers are supplied by the application.",
+  "compression": "Examples show all gzip/deflate/br/zstd support; the API filters to installed urllib3 decoders. Python UA is illustrative of the Requests version used to generate this file.",
+  "profiles": {
+    "360_11": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "360_7_5": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "android11_okhttp": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip"
+      },
+      "kind": "http-client-example"
+    },
+    "boringssl": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "chrome110": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\"Chromium\";v=\"110\", \"Not A(Brand\";v=\"24\", \"Google Chrome\";v=\"110\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "chrome120": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\"Not_A Brand\";v=\"8\", \"Chromium\";v=\"120\", \"Google Chrome\";v=\"120\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "chrome136": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\"Chromium\";v=\"136\", \"Google Chrome\";v=\"136\", \"Not.A/Brand\";v=\"99\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Accept-Language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "kind": "browser-navigation"
+    },
+    "chrome150": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\"Not;A=Brand\";v=\"8\", \"Chromium\";v=\"150\", \"Google Chrome\";v=\"150\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Accept-Language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "kind": "browser-navigation"
+    },
+    "chrome158": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Accept-Language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "kind": "browser-navigation"
+    },
+    "curl_openssl": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "dotnet8_openssl": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "edge101": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.0.0 Safari/537.36 Edg/101.0.0.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\" Not A;Brand\";v=\"99\", \"Chromium\";v=\"101\", \"Microsoft Edge\";v=\"101\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.0.0 Safari/537.36 Edg/101.0.0.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "edge157": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Microsoft Edge\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Accept-Language": "en-US,en;q=0.9",
+        "priority": "u=0, i"
+      },
+      "kind": "browser-navigation"
+    },
+    "edge99": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.0.0 Safari/537.36 Edg/99.0.0.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "sec-ch-ua": "\" Not A;Brand\";v=\"99\", \"Chromium\";v=\"99\", \"Microsoft Edge\";v=\"99\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "upgrade-insecure-requests": "1",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.0.0 Safari/537.36 Edg/99.0.0.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-User": "?1",
+        "Sec-Fetch-Dest": "document",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "firefox120_auto": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "TE": "trailers"
+      },
+      "kind": "browser-navigation"
+    },
+    "firefox133": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "priority": "u=0, i",
+        "TE": "trailers"
+      },
+      "kind": "browser-navigation"
+    },
+    "firefox135": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "priority": "u=0, i",
+        "TE": "trailers"
+      },
+      "kind": "browser-navigation"
+    },
+    "firefox144": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "priority": "u=0, i",
+        "TE": "trailers"
+      },
+      "kind": "browser-navigation"
+    },
+    "firefox148": {
+      "user_agent_hint": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "priority": "u=0, i",
+        "TE": "trailers"
+      },
+      "kind": "browser-navigation"
+    },
+    "gnutls": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "go_net_http": {
+      "user_agent_hint": "Go-http-client/1.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Go-http-client/1.1",
+        "Accept-Encoding": "gzip"
+      },
+      "kind": "http-client-example"
+    },
+    "ios12_1": {
+      "user_agent_hint": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "ios13": {
+      "user_agent_hint": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Mobile/15E148 Safari/604.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Mobile/15E148 Safari/604.1",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "ios14": {
+      "user_agent_hint": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "ios_app13": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "java17_jsse": {
+      "user_agent_hint": "Java/17",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Java/17",
+        "Accept": "text/html, image/gif, image/jpeg, */*; q=0.2",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "http-client-example"
+    },
+    "java8_jsse": {
+      "user_agent_hint": "Java/1.8.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Java/1.8.0",
+        "Accept": "text/html, image/gif, image/jpeg, */*; q=0.2",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "http-client-example"
+    },
+    "mbedtls": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "mesh_android2": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "mesh_ios2": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "mms_ios": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "node_h1": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "node_h2": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "okhttp4_android_10": {
+      "user_agent_hint": "okhttp/4.12.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "okhttp/4.12.0",
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip"
+      },
+      "kind": "http-client-example"
+    },
+    "okhttp4_android_7": {
+      "user_agent_hint": "okhttp/4.12.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "okhttp/4.12.0",
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip"
+      },
+      "kind": "http-client-example"
+    },
+    "okhttp4_android_8": {
+      "user_agent_hint": "okhttp/4.12.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "okhttp/4.12.0",
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip"
+      },
+      "kind": "http-client-example"
+    },
+    "okhttp4_android_9": {
+      "user_agent_hint": "okhttp/4.12.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "okhttp/4.12.0",
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip"
+      },
+      "kind": "http-client-example"
+    },
+    "openssl_1_0_2": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "openssl_1_1_1": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "python_stock": {
+      "user_agent_hint": "python-requests/2.33.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "python-requests/2.33.1",
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip, deflate, br, zstd"
+      },
+      "kind": "http-client-example"
+    },
+    "rustls": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "safari16_auto": {
+      "user_agent_hint": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "safari180_ios": {
+      "user_agent_hint": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "safari18_macos": {
+      "user_agent_hint": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "safari26_macos": {
+      "user_agent_hint": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "safari_ios26": {
+      "user_agent_hint": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "safari_ios_18_0": {
+      "user_agent_hint": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "safari_ios_26_0": {
+      "user_agent_hint": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      "kind": "browser-navigation"
+    },
+    "tor145": {
+      "user_agent_hint": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:128.0) Gecko/20100101 Firefox/128.0",
+      "headers": {
+        "Connection": "keep-alive",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:128.0) Gecko/20100101 Firefox/128.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.5",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Sec-GPC": "1",
+        "Upgrade-Insecure-Requests": "1",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "priority": "u=0, i",
+        "TE": "trailers"
+      },
+      "kind": "browser-navigation"
+    },
+    "windows_curl_schannel": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "windows_dotnet_schannel": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    },
+    "wolfssl": {
+      "user_agent_hint": null,
+      "headers": {
+        "Connection": "keep-alive",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity"
+      },
+      "kind": "minimal-http-example"
+    }
+  }
+}
