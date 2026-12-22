@@ -2,9 +2,9 @@
 
 [中文](#中文) · [English](#english) · [55 个模板 / All profiles](#all-profiles) · [API](#api) · [Python 源码 / Source](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile) · [PyPI](https://pypi.org/project/tls-profile/)
 
-为 Python Requests 的 HTTPS 请求选择 TLS 和 HTTP/2 模板，保留现有的 `requests.get()`、`post()` 和 `Session` 调用。
+为 Python 的 `requests` 库选择 TLS 和 HTTP/2 模板，保留现有的 `requests.get()`、`requests.post()` 和 `requests.Session` 调用。
 
-Choose TLS and HTTP/2 profiles for HTTPS requests without rewriting your Python Requests calls.
+Choose TLS and HTTP/2 profiles for HTTPS connections while keeping your existing `requests` calls.
 
 ## 中文
 
@@ -20,7 +20,7 @@ Choose TLS and HTTP/2 profiles for HTTPS requests without rewriting your Python 
 | Windows | x86_64 |
 | Linux | x86_64、aarch64，glibc ≥ 2.17 |
 | macOS | Intel、Apple Silicon，部署目标 11.0 |
-| Requests | `>=2.30,<2.35` |
+| `requests` | `>=2.30,<2.35` |
 | urllib3 | `>=2.0.2,<2.9` |
 | h2 | `>=4,<5` |
 | 内置模板 | [55 个](#all-profiles) |
@@ -45,71 +45,75 @@ HTTP/2 已包含。需要 SOCKS 时使用 `python -m pip install -U "tls-profile
 
 ### 3. 最简单的一次调用
 
-在第一次 HTTPS 请求前调用 `enable()`。可以先导入 Requests，原有请求写法不变。
+在第一次 HTTPS 请求前启用模板，再用 `headers=` 把推荐请求头和 UA 一起发出去。
 
 ```python
 import requests
 import tls_profile as tp
 
 tp.enable("chrome136")
-try:
-    response = requests.get("https://example.com/", timeout=10)
-    print(response.status_code)
-finally:
-    tp.disable()
+headers = tp.recommended_headers("chrome136")  # 包含 User-Agent
+response = requests.get("https://example.com/", headers=headers, timeout=10)
+print(response.status_code)
+tp.disable()
 ```
 
-应用启动时启用一次即可，退出时用 `disable()` 恢复。普通 HTTP 仍走 Requests 原来的传输方式，标准库 `ssl` 不受影响。全局补丁同一时间只使用一个模板；并发使用多个模板请选[独立会话](#zh-more)。
+应用启动时调用一次 `tp.enable()`，退出时用 `tp.disable()` 恢复。普通 HTTP 仍由 `requests` 处理，标准库 `ssl` 不受影响。全局补丁同一时间只使用一个模板；并发使用多个模板请选[独立会话](#zh-more)。
 
 <a id="zh-headers"></a>
 
 ### 4. 推荐请求头与 User-Agent
 
-`enable()` 不会替你设置请求头。`recommended_headers()` 返回一份新字典；只想查看 UA 就读 `headers.get("User-Agent")`，需要应用时再传 `headers=`。有推荐 UA 时，返回值默认包含它。
+`tp.enable()` 不会自动设置请求头。`tp.recommended_headers()` 每次返回一个新字典，下面的用法可以单独使用，也可以组合参数。
 
 ```python
-import requests
 import tls_profile as tp
 
-name = "chrome136"
-headers = tp.recommended_headers(name)
-print(headers.get("User-Agent"))
+# 获取完整推荐头，默认包含 UA（如有）
+tp.recommended_headers("chrome136")
 
-tp.enable(name)
-try:
-    response = requests.get("https://example.com/", headers=headers, timeout=10)
-    print(response.status_code)
-finally:
-    tp.disable()
+# 指定平台
+tp.recommended_headers("chrome136", platform="linux")
+
+# 单独获取 UA
+tp.recommended_headers("chrome136").get("User-Agent")
+
+# 不包含推荐 UA
+tp.recommended_headers("chrome136", include_user_agent=False)
+
+# 查看模板支持的平台
+tp.profile_info("chrome136")["platforms"]
+
+# 请求 API，使用 Accept: */* 并省略页面导航字段
+tp.recommended_headers("chrome136", request_kind="api")
+
+# 直接打开网页（浏览器模板的默认场景）
+tp.recommended_headers("chrome136", request_kind="navigation")
+
+# 设置首选语言
+tp.recommended_headers("chrome136", accept_language="zh-CN,zh;q=0.9")
+
+# 使用自己的 UA
+tp.recommended_headers("chrome136", user_agent="my-service/1")
+
+# 省略 Chromium 的 sec-ch-ua 系列字段
+tp.recommended_headers("chrome136", include_client_hints=False)
 ```
 
-**按平台、语言和场景选择请求头。** 先查询模板支持的平台，再用 `session.headers.update(headers)` 设置会话默认头。单次请求的同名字段优先。
+`platform` 只改变 HTTP 请求头，不改变 TLS 模板。`include_user_agent=False` 只从返回的字典中省略推荐 UA，`requests` 仍会沿用会话或应用设置的 UA。显式传入的 `user_agent` 优先。
 
 ```python
 import tls_profile as tp
 
-name = "chrome136"
-print(tp.profile_info(name)["platforms"])
-headers = tp.recommended_headers(
-    name,
-    platform="linux",
-    request_kind="api",
-    accept_language="zh-CN,zh;q=0.9",
-)
-with tp.Session(name) as session:
-    session.headers.update(headers)
+with tp.Session("chrome136") as session:
+    # 为整个会话设置默认请求头
+    session.headers.update(tp.recommended_headers("chrome136", platform="linux"))
     print(session.get("https://example.com/", timeout=10).status_code)
 ```
 
-| 需要什么 | `recommended_headers()` 参数 |
-| --- | --- |
-| 选择 UA 平台 | `platform="linux"` 等，以 `profile_info(name)["platforms"]` 为准。只改变 HTTP 请求头，不改变 TLS 模板。 |
-| 接口请求或页面导航 | `request_kind="api"` 使用 `Accept: */*`，省略导航字段；浏览器页面用 `"navigation"`。 |
-| 设置语言 | `accept_language="zh-CN,zh;q=0.9"` |
-| 保留业务 UA | `include_user_agent=False` 省略建议 UA；也可用 `user_agent="my-service/1"` 显式指定。 |
-| 省略 Chromium 客户端提示 | `include_client_hints=False` |
+单次请求的 `headers=` 优先于会话中的同名字段。参见[会话请求头示例](docs/MIGRATION_0.3.md)。
 
-55 个模板都有[推荐头示例](docs/header_examples.json)。其中 39 个提供共 85 种模板与平台的 UA 组合，其余 16 个没有固定 UA。Cookie、鉴权、Origin 等由应用决定。详见[请求头来源与适用范围](docs/HEADERS.md)。
+55 个模板都有[推荐头示例](docs/header_examples.json)。其中 39 个提供共 85 种模板与平台的 UA 组合，另外 16 个没有固定 UA。Cookie、鉴权和 Origin 由应用设置。详见[请求头来源与适用范围](docs/HEADERS.md)。
 
 <a id="zh-config"></a>
 
@@ -121,18 +125,11 @@ with tp.Session(name) as session:
 import requests
 import tls_profile as tp
 
-config = {
-    "base": "chrome136",
-    "tls_min": "1.2",
-    "tls_max": "1.3",
-    "alpn": ["http/1.1"],
-}
+config = {"base": "chrome136", "alpn": ["http/1.1"]}
 tp.enable(config)
-try:
-    print(tp.diagnostics()["custom_config"])
-    print(requests.get("https://example.com/", timeout=10).status_code)
-finally:
-    tp.disable()
+print(tp.diagnostics()["custom_config"])
+print(requests.get("https://example.com/", timeout=10).status_code)
+tp.disable()
 ```
 
 从文件加载时，用 `json.load(f)` 读取 UTF-8 JSON，传入解析后的字典。也可以直接从安装包取一份完整模板：
@@ -145,10 +142,8 @@ import tls_profile as tp
 catalog = json.loads(files(tp).joinpath("TLS_TEMPLATES.json").read_text(encoding="utf-8"))
 config = catalog["chrome136"]
 tp.enable(config)
-try:
-    print(tp.diagnostics()["active_profile"])
-finally:
-    tp.disable()
+print(tp.diagnostics()["active_profile"])
+tp.disable()
 ```
 
 | 可配置项 | 常用字段 |
@@ -176,7 +171,7 @@ with tp.Session("chrome136") as chrome, tp.Session("firefox135") as firefox:
         print(session.get("https://example.com/", timeout=10).status_code)
 ```
 
-**复用 Requests 会话。** 已有 `requests.Session` 时，把适配器挂到 HTTPS 前缀：
+**复用 `requests` 会话。** 已有 `requests.Session` 时，把适配器挂到 HTTPS 前缀：
 
 ```python
 import requests
@@ -193,10 +188,8 @@ with requests.Session() as session:
 import tls_profile as tp
 
 name = tp.enable("random")
-try:
-    print(name, tp.profile_info(name)["ja4"])
-finally:
-    tp.disable()
+print(name, tp.profile_info(name)["ja4"])
+tp.disable()
 ```
 
 **查看本地模板与全局状态。** 独立会话不会让 `patched` 变为 `True`。模板参考值与真实连接的测量值可能不同。
@@ -211,7 +204,7 @@ state = tp.diagnostics()
 print(state["patched"], state["active_profile"])
 ```
 
-`params`、`json`、`data`、`cookies`、`auth`、`verify`、`cert`、`timeout`、`stream` 和 `proxies` 仍传给 Requests。使用 SOCKS 时可传 `proxies={"https": "socks5h://127.0.0.1:1080"}`，需先启动代理并安装 SOCKS 依赖。切换全局模板前先完成请求、关闭流式响应和会话，再调用 `disable()`。
+`params`、`json`、`data`、`cookies`、`auth`、`verify`、`cert`、`timeout`、`stream` 和 `proxies` 仍传给 `requests`。使用 SOCKS 时可传 `proxies={"https": "socks5h://127.0.0.1:1080"}`，需先启动代理并安装 SOCKS 依赖。切换全局模板前先完成请求、关闭流式响应和会话，再调用 `disable()`。
 
 [8 个公开入口与传输选项](#api) · [全部指纹](#all-profiles)
 
@@ -229,7 +222,7 @@ print(state["patched"], state["active_profile"])
 | Windows | x86_64 |
 | Linux | x86_64 and aarch64, glibc ≥ 2.17 |
 | macOS | Intel and Apple Silicon, target 11.0 |
-| Requests | `>=2.30,<2.35` |
+| `requests` | `>=2.30,<2.35` |
 | urllib3 | `>=2.0.2,<2.9` |
 | h2 | `>=4,<5` |
 | Built-in profiles | [55](#all-profiles) |
@@ -254,69 +247,73 @@ The project’s [Python source](https://github.com/CHNwangyu/tls-profile/tree/ma
 
 ### 3. Make one request
 
-Call `enable()` before the first HTTPS request. You can import Requests first and keep your existing calls.
+Enable the profile before your first HTTPS request. Pass `headers=` to send the recommended headers, including the User-Agent.
 
 ```python
 import requests
 import tls_profile as tp
 
 tp.enable("chrome136")
-try:
-    response = requests.get("https://example.com/", timeout=10)
-    print(response.status_code)
-finally:
-    tp.disable()
+headers = tp.recommended_headers("chrome136")  # Includes User-Agent
+response = requests.get("https://example.com/", headers=headers, timeout=10)
+print(response.status_code)
+tp.disable()
 ```
 
-In an application, enable the patch once at startup and call `disable()` at shutdown. Plain HTTP uses the usual Requests transport. Python's standard `ssl` module is unaffected. The global patch uses one profile at a time. For concurrent profiles, use [independent sessions](#en-more).
+Call `tp.enable()` once at startup and `tp.disable()` at shutdown. Plain HTTP still uses the usual `requests` transport. Python's standard `ssl` module is unaffected. The global patch uses one profile at a time. For concurrent profiles, use [independent sessions](#en-more).
 
 <a id="en-headers"></a>
 
 ### 4. Recommended headers and User-Agent
 
-`enable()` leaves headers to your application. `recommended_headers()` returns a new dictionary. Read `headers.get("User-Agent")` for the UA alone, or pass `headers=` to apply the suggestions. The dictionary includes a suggested UA when available.
+`tp.enable()` leaves headers unchanged. Each call to `tp.recommended_headers()` returns a new dictionary. Use the examples individually or combine the options.
 
 ```python
-import requests
 import tls_profile as tp
 
-name = "chrome136"
-headers = tp.recommended_headers(name)
-print(headers.get("User-Agent"))
+# Get all recommended headers, including the UA when available
+tp.recommended_headers("chrome136")
 
-tp.enable(name)
-try:
-    response = requests.get("https://example.com/", headers=headers, timeout=10)
-    print(response.status_code)
-finally:
-    tp.disable()
+# Choose a platform
+tp.recommended_headers("chrome136", platform="linux")
+
+# Get only the UA
+tp.recommended_headers("chrome136").get("User-Agent")
+
+# Omit the suggested UA
+tp.recommended_headers("chrome136", include_user_agent=False)
+
+# List supported platforms
+tp.profile_info("chrome136")["platforms"]
+
+# Call an API with Accept: */* and no navigation headers
+tp.recommended_headers("chrome136", request_kind="api")
+
+# Open a page directly (the browser default)
+tp.recommended_headers("chrome136", request_kind="navigation")
+
+# Set the preferred language
+tp.recommended_headers("chrome136", accept_language="zh-CN,zh;q=0.9")
+
+# Supply your own UA
+tp.recommended_headers("chrome136", user_agent="my-service/1")
+
+# Omit Chromium sec-ch-ua headers
+tp.recommended_headers("chrome136", include_client_hints=False)
 ```
 
-**Choose the platform, language and request type.** Look up the supported platforms, then set session defaults with `session.headers.update(headers)`. Request headers override session headers with the same name.
+`platform` changes only HTTP headers, not the TLS profile. `include_user_agent=False` omits the suggested UA from the dictionary. The session or application UA still applies. An explicit `user_agent` takes precedence.
 
 ```python
 import tls_profile as tp
 
-name = "chrome136"
-print(tp.profile_info(name)["platforms"])
-headers = tp.recommended_headers(
-    name,
-    platform="linux",
-    request_kind="api",
-    accept_language="zh-CN,zh;q=0.9",
-)
-with tp.Session(name) as session:
-    session.headers.update(headers)
+with tp.Session("chrome136") as session:
+    # Set default headers for the session
+    session.headers.update(tp.recommended_headers("chrome136", platform="linux"))
     print(session.get("https://example.com/", timeout=10).status_code)
 ```
 
-| Goal | `recommended_headers()` options |
-| --- | --- |
-| Choose a UA platform | Use `platform="linux"` or another entry from `profile_info(name)["platforms"]`. This changes HTTP headers only. |
-| Call an API or load a page | `request_kind="api"` sets `Accept: */*` and omits navigation fields. Use `"navigation"` for a browser page. |
-| Choose a language | `accept_language="zh-CN,zh;q=0.9"` |
-| Keep your UA | Omit the suggestion with `include_user_agent=False`, or set `user_agent="my-service/1"` explicitly. |
-| Omit Chromium client hints | `include_client_hints=False` |
+Per-request `headers=` override session defaults with the same name. See [session header examples](docs/MIGRATION_0.3.md).
 
 All 55 profiles have [header examples](docs/header_examples.json). Of these, 39 provide 85 profile/platform UA combinations. The other 16 have no suggested UA. Your application supplies cookies, authorization and origin information. See [header options and sources](docs/HEADERS.md).
 
@@ -330,18 +327,11 @@ Pass a dictionary to `tp.enable(config)`. Only `base` is required. Choose a [fix
 import requests
 import tls_profile as tp
 
-config = {
-    "base": "chrome136",
-    "tls_min": "1.2",
-    "tls_max": "1.3",
-    "alpn": ["http/1.1"],
-}
+config = {"base": "chrome136", "alpn": ["http/1.1"]}
 tp.enable(config)
-try:
-    print(tp.diagnostics()["custom_config"])
-    print(requests.get("https://example.com/", timeout=10).status_code)
-finally:
-    tp.disable()
+print(tp.diagnostics()["custom_config"])
+print(requests.get("https://example.com/", timeout=10).status_code)
+tp.disable()
 ```
 
 For a local UTF-8 JSON file, pass the dictionary returned by `json.load(f)`. You can also load a complete profile from the installed package:
@@ -354,10 +344,8 @@ import tls_profile as tp
 catalog = json.loads(files(tp).joinpath("TLS_TEMPLATES.json").read_text(encoding="utf-8"))
 config = catalog["chrome136"]
 tp.enable(config)
-try:
-    print(tp.diagnostics()["active_profile"])
-finally:
-    tp.disable()
+print(tp.diagnostics()["active_profile"])
+tp.disable()
 ```
 
 | Setting | Common fields |
@@ -385,7 +373,7 @@ with tp.Session("chrome136") as chrome, tp.Session("firefox135") as firefox:
         print(session.get("https://example.com/", timeout=10).status_code)
 ```
 
-**Existing Requests session.** Mount the adapter on the HTTPS prefix:
+**Existing `requests` session.** Mount the adapter on the HTTPS prefix:
 
 ```python
 import requests
@@ -402,10 +390,8 @@ with requests.Session() as session:
 import tls_profile as tp
 
 name = tp.enable("random")
-try:
-    print(name, tp.profile_info(name)["ja4"])
-finally:
-    tp.disable()
+print(name, tp.profile_info(name)["ja4"])
+tp.disable()
 ```
 
 **Inspect profiles and patch state.** Independent sessions do not set `patched` to `True`. Profile values are references and can differ from live measurements.
@@ -420,7 +406,7 @@ state = tp.diagnostics()
 print(state["patched"], state["active_profile"])
 ```
 
-Pass `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `timeout`, `stream` and `proxies` to Requests as usual. For example, `proxies={"https": "socks5h://127.0.0.1:1080"}` requires the SOCKS extra and a running proxy. Before switching global profiles, finish requests, close streamed responses and sessions, then call `disable()`.
+Pass `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `timeout`, `stream` and `proxies` to `requests` as usual. For example, `proxies={"https": "socks5h://127.0.0.1:1080"}` requires the SOCKS extra and a running proxy. Before switching global profiles, finish requests, close streamed responses and sessions, then call `disable()`.
 
 [8 public entry points and transport options](#api) · [All profiles](#all-profiles)
 
@@ -434,7 +420,7 @@ Pass `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `timeout`, `
 | `tp.enable(profile)` | 全局启用，返回实际基础模板名 | Enable globally and return the selected base name. |
 | `tp.disable()` | 移除全局补丁 | Remove the global patch. |
 | `tp.recommended_headers(profile)` | 生成推荐请求头和可用的 UA | Build a header dictionary with a UA when available. |
-| `tp.Session(profile)` | 创建独立会话 | Create an independent Requests session. |
+| `tp.Session(profile)` | 创建独立会话 | Create an independent `requests` session. |
 | `tp.Adapter(profile)` | 挂载到已有会话 | Mount a transport adapter on an existing session. |
 | `tp.available_profiles()` | 列出模板名与引擎的对应关系 | Map public names to engines. |
 | `tp.profile_info(profile)` | 查询模板参考值与 UA 平台 | Read profile baselines and available UA platforms. |

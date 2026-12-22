@@ -2,37 +2,55 @@
 
 [返回首页](../README.md#zh-headers) · [Back to README](../README.md#en-headers) · [示例 / Examples](header_examples.json) · [来源 / Sources](header_hints.json)
 
-**0.3.0** · 55 个模板均有明确建议及来源。All 55 profiles have header guidance and sources.
+## 推荐请求头用法 / Header examples
 
-These are opt-in examples, not a claim of full real-browser captures. Browser examples assume a direct HTTPS top-level navigation (`Sec-Fetch-Site: none`). Change Fetch metadata for other origins/subresources. Cookie, Authorization, Origin, Referer, Host and request-body headers depend on business context and are never fabricated. / 这些是显式启用的示例，浏览器头按直接 HTTPS 顶层导航；跨站、资源、API 请求需调整。Cookie、鉴权、Origin、Referer、Host 和正文头由业务决定。
+`tp.recommended_headers()` 只生成请求头。用 `headers=` 传给单次请求，或用 `session.headers.update()` 设置会话默认值。[完整请求示例](../README.md#zh-quick)
 
-`recommended_headers()` includes the suggested UA by default. Use `include_user_agent=False` to omit it. The 16 minimal HTTP examples have no suggested UA, so the key is absent unless you provide `user_agent`.
-
-`recommended_headers()` 默认包含推荐 UA，可传 `include_user_agent=False` 省略。16 个最小 HTTP 示例没有推荐 UA，只有显式传入 `user_agent` 时才会包含该字段。
-
-The 39 profiles with UA examples offer 85 profile/platform combinations. Chrome and Firefox support `windows` (default), `linux`, `macos`, `android` (phone) and `android_tablet`. Edge supports the three desktop choices. Android changes HTTP examples only, not the TLS profile. Chrome uses the reduced Android 10/K format; Firefox uses Android 14 as an example.
-
-`request_kind=None` keeps the profile default. For browsers, `"navigation"` describes direct HTTPS navigation. `"api"` uses `Accept: */*` and omits Sec-Fetch, Upgrade-Insecure-Requests and navigation Priority. Specify `accept_language` as an HTTP language list. Set `include_client_hints=False` to omit Chromium UA-CH, for example with your own `user_agent="my-service/1"`. An explicit UA overrides the helper’s `include_user_agent` setting.
-
-39 个有 UA 的模板共 85 种模板与平台组合。Chrome 和 Firefox 支持 `windows`（默认）、`linux`、`macos`、`android`（手机）与 `android_tablet`（平板），Edge 支持前三种。Android 只改变 HTTP 示例，TLS 模板不变。Chrome 使用精简后的 Android 10/K 格式，Firefox 以 Android 14 为例。
-
-`request_kind=None` 沿用模板默认场景；浏览器的 `"navigation"` 表示直接 HTTPS 导航，`"api"` 使用 `Accept: */*` 并省略 Sec-Fetch、Upgrade-Insecure-Requests 和导航 priority。`accept_language` 接受带权重的语言列表。用自己的 `user_agent="my-service/1"` 时，可设 `include_client_hints=False` 省略 Chromium UA-CH。查询时显式传 UA 优先于 `include_user_agent`。
-
-All options above belong to `recommended_headers`. Use Requests' `headers=` or `session.headers` to apply them. / 上面各项均为 `recommended_headers` 的参数。使用 Requests 的 `headers=` 或 `session.headers` 显式应用。
+`tp.recommended_headers()` returns a new dictionary. Pass it as `headers=` for one request or use `session.headers.update()` for session defaults. [Complete request](../README.md#en-quick)
 
 ```python
 import tls_profile as tp
 
-name = "chrome136"
-print(tp.profile_info(name)["platforms"])
-headers = tp.recommended_headers(
-    name, platform="linux", accept_language="zh-CN,zh;q=0.9", request_kind="api"
-)
-print(headers.get("User-Agent"))
-with tp.Session(name) as session:
-    session.headers.update(headers)
-    print(session.headers)
+# 获取完整推荐头，默认包含 UA（如有） / Get all recommended headers, including the UA when available
+tp.recommended_headers("chrome136")
+
+# 指定平台 / Choose a platform
+tp.recommended_headers("chrome136", platform="linux")
+
+# 单独获取 UA / Get only the UA
+tp.recommended_headers("chrome136").get("User-Agent")
+
+# 不包含推荐 UA / Omit the suggested UA
+tp.recommended_headers("chrome136", include_user_agent=False)
+
+# 查看模板支持的平台 / List supported platforms
+tp.profile_info("chrome136")["platforms"]
+
+# 请求 API，使用 Accept: */* 并省略页面导航字段 / Call an API with Accept: */* and no navigation headers
+tp.recommended_headers("chrome136", request_kind="api")
+
+# 直接打开网页（浏览器模板的默认场景） / Open a page directly (the browser default)
+tp.recommended_headers("chrome136", request_kind="navigation")
+
+# 设置首选语言 / Set the preferred language
+tp.recommended_headers("chrome136", accept_language="zh-CN,zh;q=0.9")
+
+# 使用自己的 UA / Supply your own UA
+tp.recommended_headers("chrome136", user_agent="my-service/1")
+
+# 省略 Chromium 的 sec-ch-ua 系列字段 / Omit Chromium sec-ch-ua headers
+tp.recommended_headers("chrome136", include_client_hints=False)
 ```
+
+## 平台与默认值 / Platforms and defaults
+
+- 55 个模板中，39 个提供共 85 种模板与平台的 UA 组合。其余 16 个默认不返回 `User-Agent`，用 `.get("User-Agent")` 会得到 `None`。显式传入的 `user_agent` 优先于 `include_user_agent`。省略建议 UA 不会删除 `requests` 的默认 UA。
+- Chrome 和 Firefox 支持 `windows`（默认）、`linux`、`macos`、`android`（手机）与 `android_tablet`（平板），Edge 支持前三种。`platform` 只改变 HTTP 请求头。Chrome 使用精简的 Android 10/K 格式，Firefox 以 Android 14 为例。
+- `request_kind=None` 沿用模板默认场景。浏览器模板按直接 HTTPS 顶层导航生成示例（`Sec-Fetch-Site: none`）。`"api"` 省略 Sec-Fetch、Upgrade-Insecure-Requests 和导航 priority。跨站、子资源请求需自行调整。Cookie、Authorization、Origin、Referer、Host 和正文头由应用或 HTTP 客户端设置。
+
+- Of the 55 profiles, 39 provide 85 profile/platform UA combinations. The other 16 omit `User-Agent` by default, so `.get("User-Agent")` returns `None`. An explicit `user_agent` takes precedence over `include_user_agent`. Omitting a suggestion does not remove the default `requests` UA.
+- Chrome and Firefox support `windows` (default), `linux`, `macos`, `android` (phone) and `android_tablet`. Edge supports the three desktop options. The platform affects HTTP headers only. Chrome uses the reduced Android 10/K format; Firefox uses Android 14 as an example.
+- `request_kind=None` keeps the profile default. Browser examples assume direct HTTPS top-level navigation (`Sec-Fetch-Site: none`). `"api"` omits Sec-Fetch, Upgrade-Insecure-Requests and navigation priority. Adjust cross-origin and subresource requests as needed. The application or HTTP client supplies Cookie, Authorization, Origin, Referer, Host and body headers.
 
 Edge 99/101 retain full builds; Safari 18/26 use the reference field order and Priority. Go defaults to the HTTP/2 example (specify `user_agent="Go-http-client/1.1"` for HTTP/1.1), OkHttp omits application Accept, and Java 8 uses 8u181. Header examples are static; they do not change after ALPN or redirects.
 
@@ -503,13 +521,13 @@ Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 k
 
 ### python_stock
 
-Python Requests example; UA and supported encodings follow the installed Requests/urllib3, not a fixed Python TLS identity.
+Python `requests` example; UA and supported encodings follow the installed `requests`/urllib3, not a fixed Python TLS identity.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 
 ### requests_313
 
-Requests on CPython 3.13 / OpenSSL 3.0. The optional UA reflects the installed Requests version.
+`requests` on CPython 3.13 / OpenSSL 3.0. The optional UA reflects the installed `requests` version.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 

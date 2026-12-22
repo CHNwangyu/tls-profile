@@ -14,10 +14,8 @@ import tls_profile as tp
 assets = files(tp)
 config = json.loads(assets.joinpath("TLS_TEMPLATE.json").read_text(encoding="utf-8"))
 tp.enable(config)
-try:
-    print(tp.diagnostics()["custom_config"])
-finally:
-    tp.disable()
+print(tp.diagnostics()["custom_config"])
+tp.disable()
 ```
 
 ### 从本地文件启用 / Use a file
@@ -33,11 +31,8 @@ import tls_profile as tp
 
 config = json.loads(Path("docs/chrome136.json").read_text(encoding="utf-8"))
 tp.enable(config)
-try:
-    print(tp.diagnostics()["active_profile"])
-    # 在这里照常使用 requests / Use Requests as usual.
-finally:
-    tp.disable()
+print(tp.diagnostics()["active_profile"])
+tp.disable()
 ```
 
 ### 从库内任选一份 / Copy a built-in template
@@ -52,17 +47,15 @@ config = catalog["chrome136"]
 config["padding_bytes"] = 32
 config["http2"]["header_order"] = "msap"
 tp.enable(config)
-try:
-    print(tp.diagnostics()["active_profile"])
-finally:
-    tp.disable()
+print(tp.diagnostics()["active_profile"])
+tp.disable()
 ```
 
 也可以只写差异：`{"base":"chrome136","padding_bytes":32,"http2":{"header_order":"msap"}}`。省略字段从基础模板继承。`http2` 的子字段也可单独覆盖；所有数组按整组替换。`docs/chrome136.json` 是完整内置配置，`docs/TLS_TEMPLATE.json` 是改变握手的示例。请传目录中的单个对象，不要传整个目录。
 
 ### 配置怎样生效 / Runtime path
 
-`tp.enable(config)` 从库内的 `TLS_TEMPLATES.json` 查找 `base`，合并覆盖项，做类型、范围、组合及原生能力检查，生成不可变快照。配置通过校验后才替换活动补丁。它作用于当前进程的普通 Requests HTTPS 请求；已有自定义 SSLContext 的适配器保留应用自身的上下文。
+`tp.enable(config)` 从库内的 `TLS_TEMPLATES.json` 查找 `base`，合并覆盖项，做类型、范围、组合及原生能力检查，生成不可变快照。配置通过校验后才替换活动补丁。它作用于当前进程的普通 `requests` HTTPS 请求；已有自定义 SSLContext 的适配器保留应用自身的上下文。
 
 - TLS：创建连接池的 SSL 上下文时，Python 用 ctypes 把快照传给私有原生库。v1 传套件、组、签名与顺序，v2 传扩展开关等，按需调用 v3 处理压缩、动态填充等。原生库先在线程内暂存，创建 SSL_CTX 时复制并绑定，然后 Python 清理暂存。换配置不需要重新编译。
 - HTTP/2：只有协商成功才由 Python 发送 SETTINGS、优先级帧和请求。设置 `{"base":"firefox144","http2":{"initial_stream_id":15}}` 时，同一条新连接的请求流从 15、17、19 递增，不会为前面的空流额外发送 PRIORITY 帧。
@@ -148,7 +141,7 @@ Load one JSON object and pass it to `tp.enable(config)`. The catalog contains 55
 
 `diagnostics()["custom_config"]` returns a copy of the configured base, TLS bounds and ALPN list for mappings, otherwise None. It does not describe a live connection.
 
-The Python layer validates an immutable snapshot before activating the Requests patch. When a new pool creates its SSL context, ctypes stages the transport options in thread-local storage. The private native library copies them into SSL_CTX and the bridge clears the staging area. Unmodified vectors may still use compiled defaults. HTTP/2 runs in Python. New algorithms or arbitrary extension payloads cannot be defined by JSON; GREASE in a custom signature list is not supported.
+The Python layer validates an immutable snapshot before activating the `requests` patch. When a new pool creates its SSL context, ctypes stages the transport options in thread-local storage. The private native library copies them into SSL_CTX and the bridge clears the staging area. Unmodified vectors may still use compiled defaults. HTTP/2 runs in Python. New algorithms or arbitrary extension payloads cannot be defined by JSON; GREASE in a custom signature list is not supported.
 
 Partial overrides reject explicit fields that conflict with ALPN or TLS versions, even when equal to the base. In a complete copy with every top-level key, unchanged defaults are inherited when narrowing the protocol range. Narrowing a wider ALPN list to `["h2"]` raises `requests.ConnectionError` before sending a request if h2 is not negotiated. Unchanged historical profiles retain their original fallback behavior.
 
