@@ -48,7 +48,7 @@
       }
     ],
     "notes": [
-      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+      "OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version."
     ]
   },
   "boringssl": {
@@ -93,10 +93,24 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_110.0.5481.177_win10.yaml",
         "sha256": "2414759c0b10f134332a848f7b387322bdf8c832ce24d5aa334ada892b2afb82"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://www.chromium.org/updates/ua-reduction/",
+        "sha256": "e0326ef560cbf34a1d3a555f546b46e52b8dbf7406480161d4cc68cd0ef50949"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
+      "Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine."
     ]
   },
   "chrome120": {
@@ -123,10 +137,24 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_120.0.6099.109_macOS.yaml",
         "sha256": "70980ea8d532d6b1c546620e172447c001332fb9dd69bb09921e2c4e15e278cd"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://www.chromium.org/updates/ua-reduction/",
+        "sha256": "e0326ef560cbf34a1d3a555f546b46e52b8dbf7406480161d4cc68cd0ef50949"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
+      "Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine."
     ]
   },
   "chrome136": {
@@ -153,10 +181,24 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_136.0.7103.93.yaml",
         "sha256": "9fd0f01ae32e03c740aa8d641e6025ab8d16bedaca4a5baa45bc720658759704"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://www.chromium.org/updates/ua-reduction/",
+        "sha256": "e0326ef560cbf34a1d3a555f546b46e52b8dbf7406480161d4cc68cd0ef50949"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
+      "Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine."
     ]
   },
   "chrome150": {
@@ -183,10 +225,24 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_150.0.7871.127_macOS.yaml",
         "sha256": "fdbacde62ad8139a38a539d2cfb0f538bca92759794b8831f92a7e91dc220e0a"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://www.chromium.org/updates/ua-reduction/",
+        "sha256": "e0326ef560cbf34a1d3a555f546b46e52b8dbf7406480161d4cc68cd0ef50949"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
+      "Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine."
     ]
   },
   "chrome158": {
@@ -209,16 +265,30 @@
       {
         "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
         "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://www.chromium.org/updates/ua-reduction/",
+        "sha256": "e0326ef560cbf34a1d3a555f546b46e52b8dbf7406480161d4cc68cd0ef50949"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
+      "Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine."
     ]
   },
   "curl_openssl": {
     "profile": "curl_openssl",
-    "kind": "minimal-http-example",
-    "evidence": "application-fallback",
+    "kind": "http-client-example",
+    "evidence": "local-client-example",
     "sources": [
       {
         "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
@@ -238,8 +308,7 @@
       }
     ],
     "notes": [
-      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
-      "curl CLI and libcurl differ; version and --compressed are caller choices."
+      "curl CLI 8.22.0 UA and Accept from a Windows loopback test; also offered as a CLI example with OpenSSL. Not a libcurl default. Identity explicitly requests no content coding."
     ]
   },
   "dotnet8_openssl": {
@@ -289,10 +358,20 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/edge_101.0.1210.47_win10.yaml",
         "sha256": "69115e2bccbed2c3e44207f84dc742ff5b64f6598a9fd1fbcf78d30723c56c6a"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
+      "Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative."
     ]
   },
   "edge157": {
@@ -315,10 +394,19 @@
       {
         "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
         "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA."
     ]
   },
   "edge99": {
@@ -345,10 +433,20 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/edge_99.0.1150.30_win10.yaml",
         "sha256": "10f5ff3bc739ebdd3aeb0ec82d118fa372821628f31364366768d66d9d25c0a5"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context."
+      "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
+      "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
+      "Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative."
     ]
   },
   "firefox120_auto": {
@@ -371,10 +469,22 @@
       {
         "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
         "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox",
+        "sha256": "da5b771b6405121056a1a55984fbd0822278fd0c1f36431f7650cfdec72e2617"
       }
     ],
     "notes": [
-      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+      "Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture."
     ]
   },
   "firefox133": {
@@ -401,10 +511,22 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_133.0.3_linux.yaml",
         "sha256": "cd9312e5e5c8f379019bfcd1595f673ec7d417b7272267cf935f1aa364ec32f5"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox",
+        "sha256": "da5b771b6405121056a1a55984fbd0822278fd0c1f36431f7650cfdec72e2617"
       }
     ],
     "notes": [
-      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+      "Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture."
     ]
   },
   "firefox135": {
@@ -431,10 +553,22 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_135.0.1_linux.yaml",
         "sha256": "5971da9211e3cf3f3a75649478c5aaf08149fd3ce48cd7fe29a2a25322b139b5"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox",
+        "sha256": "da5b771b6405121056a1a55984fbd0822278fd0c1f36431f7650cfdec72e2617"
       }
     ],
     "notes": [
-      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+      "Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture."
     ]
   },
   "firefox144": {
@@ -461,10 +595,22 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_144.0.0_linux.yaml",
         "sha256": "284a6d888819a317a3602d37d05111ad00c5bb960ca7aae801630a8fccc9c8b0"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox",
+        "sha256": "da5b771b6405121056a1a55984fbd0822278fd0c1f36431f7650cfdec72e2617"
       }
     ],
     "notes": [
-      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+      "Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture."
     ]
   },
   "firefox148": {
@@ -487,10 +633,22 @@
       {
         "url": "https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json",
         "sha256": "a338827b9fab4922cb7b1ac3da170ec2cc6744025e0584ff91a52d875b4923f5"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox",
+        "sha256": "da5b771b6405121056a1a55984fbd0822278fd0c1f36431f7650cfdec72e2617"
       }
     ],
     "notes": [
-      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+      "Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture."
     ]
   },
   "gnutls": {
@@ -523,10 +681,46 @@
       {
         "url": "https://raw.githubusercontent.com/golang/go/master/src/net/http/transport.go",
         "sha256": "1026bec0ac82350e3e680ecbb3eb69fdac7208ff0a25a2a10955f52611afed72"
+      },
+      {
+        "url": "https://github.com/golang/go/blob/go1.26.5/src/net/http/h2_bundle.go",
+        "sha256": "6541e350500d6b3525d99dce470034c7756bd5c931fd507f9f0352280a16c31e"
+      },
+      {
+        "url": "https://github.com/golang/go/blob/go1.26.5/src/net/http/internal/httpcommon/httpcommon.go",
+        "sha256": "20aedc8a3cde20f3cab6f392d33f9eb4e2fb9f663c7298fcbf0f9462c721c26a"
       }
     ],
     "notes": [
-      "Go net/http default UA and GET gzip behavior. Request method, ranges and compression options can change actual headers."
+      "HTTP/2 GET example (Go 1.26.5). Header suggestions are static, not selected after ALPN. For HTTP/1.1 use user_agent=\"Go-http-client/1.1\". Ranges, method and compression settings can affect gzip."
+    ]
+  },
+  "httpx_h1": {
+    "profile": "httpx_h1",
+    "kind": "http-client-example",
+    "evidence": "httpx-0.28.1",
+    "sources": [
+      {
+        "url": "https://github.com/encode/httpx/blob/0.28.1/httpx/_client.py",
+        "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d"
+      }
+    ],
+    "notes": [
+      "HTTPX 0.28.1, CPython 3.13 / OpenSSL 3.0. The example includes the UA by default; Accept-Encoding follows the available response decoders."
+    ]
+  },
+  "httpx_h2": {
+    "profile": "httpx_h2",
+    "kind": "http-client-example",
+    "evidence": "httpx-0.28.1",
+    "sources": [
+      {
+        "url": "https://github.com/encode/httpx/blob/0.28.1/httpx/_client.py",
+        "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d"
+      }
+    ],
+    "notes": [
+      "HTTPX 0.28.1, CPython 3.13 / OpenSSL 3.0. The example includes the UA by default; Accept-Encoding follows the available response decoders."
     ]
   },
   "ios12_1": {
@@ -549,11 +743,18 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Legacy navigation example. No Sec-Fetch fields before Safari 16.4."
     ]
   },
   "ios13": {
@@ -576,11 +777,18 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Legacy navigation example. No Sec-Fetch fields before Safari 16.4."
     ]
   },
   "ios14": {
@@ -603,11 +811,18 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Legacy navigation example. No Sec-Fetch fields before Safari 16.4."
     ]
   },
   "ios_app13": {
@@ -648,7 +863,7 @@
       }
     ],
     "notes": [
-      "Example chooses HttpURLConnection. Java 17 java.net.http instead sends Java-http-client/<runtime version>. JSSE alone does not specify HTTP headers. UA major-only hints are examples; substitute the real JRE version. Accept-Encoding identity is an explicit application choice, not an upstream default."
+      "HttpURLConnection example (Java 8u181 from a local reference, Java 17 major-only). JSSE alone does not identify an HTTP client. Use the actual JRE version. Accept-Encoding identity is explicit."
     ]
   },
   "java8_jsse": {
@@ -666,7 +881,7 @@
       }
     ],
     "notes": [
-      "Example chooses HttpURLConnection. Java 17 java.net.http instead sends Java-http-client/<runtime version>. JSSE alone does not specify HTTP headers. UA major-only hints are examples; substitute the real JRE version. Accept-Encoding identity is an explicit application choice, not an upstream default."
+      "HttpURLConnection example (Java 8u181 from a local reference, Java 17 major-only). JSSE alone does not identify an HTTP client. Use the actual JRE version. Accept-Encoding identity is explicit."
     ]
   },
   "mbedtls": {
@@ -758,8 +973,8 @@
   },
   "node_h1": {
     "profile": "node_h1",
-    "kind": "minimal-http-example",
-    "evidence": "application-fallback",
+    "kind": "http-client-example",
+    "evidence": "local-client-example",
     "sources": [
       {
         "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
@@ -775,8 +990,7 @@
       }
     ],
     "notes": [
-      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
-      "Node core http/http2 does not imply fetch/Undici headers; the two APIs must not be mixed."
+      "Node 24.18.0 fetch HTTP/1 example from a local echo test, not a default for core http or HTTP/2. Compression limited to gzip/deflate."
     ]
   },
   "node_h2": {
@@ -813,7 +1027,7 @@
       }
     ],
     "notes": [
-      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+      "OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version."
     ]
   },
   "okhttp4_android_7": {
@@ -827,7 +1041,7 @@
       }
     ],
     "notes": [
-      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+      "OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version."
     ]
   },
   "okhttp4_android_8": {
@@ -841,7 +1055,7 @@
       }
     ],
     "notes": [
-      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+      "OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version."
     ]
   },
   "okhttp4_android_9": {
@@ -855,7 +1069,7 @@
       }
     ],
     "notes": [
-      "OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA."
+      "OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version."
     ]
   },
   "openssl_1_0_2": {
@@ -908,6 +1122,20 @@
       "Python Requests example; UA and supported encodings follow the installed Requests/urllib3, not a fixed Python TLS identity."
     ]
   },
+  "requests_313": {
+    "profile": "requests_313",
+    "kind": "http-client-example",
+    "evidence": "source-derived",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
+        "sha256": "b879cb3f671cf1c28e8ff9b2b02151bcdb8974b4820a514cfdd1f5a038443cd2"
+      }
+    ],
+    "notes": [
+      "Requests on CPython 3.13 / OpenSSL 3.0. The optional UA reflects the installed Requests version."
+    ]
+  },
   "rustls": {
     "profile": "rustls",
     "kind": "minimal-http-example",
@@ -946,11 +1174,18 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Legacy navigation example. No Sec-Fetch fields before Safari 16.4."
     ]
   },
   "safari180_ios": {
@@ -973,11 +1208,22 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_18.0_iOS.yaml",
+        "sha256": "817f322cd293dac2ee9ff6880a2a6433055540225912e515864c94dbc97080f7"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project."
     ]
   },
   "safari18_macos": {
@@ -1000,11 +1246,22 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_18.0_macOS.yaml",
+        "sha256": "e8ec0be367ce8c8fac9908f9401a3bc7c31a685714176c167516c98025a35d3a"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project."
     ]
   },
   "safari26_macos": {
@@ -1027,11 +1284,23 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_26.0_macOS.yaml",
+        "sha256": "a0bb1c1553b3440e734ccf66e8f150f3f42ff625354ee31fabf4a6be37656d76"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.",
+      "Prefer WebKit and MDN over conflicting public examples: iOS 26 uses iPhone OS 18_6. Safari 26.0 omits zstd (26.3+)."
     ]
   },
   "safari_ios26": {
@@ -1054,11 +1323,23 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_26.0_iOS.yaml",
+        "sha256": "f42652cda0baaed181f3c8005fd60dfcbe832a98f9388b562679fbb151888e31"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.",
+      "Prefer WebKit and MDN over conflicting public examples: iOS 26 uses iPhone OS 18_6. Safari 26.0 omits zstd (26.3+)."
     ]
   },
   "safari_ios_18_0": {
@@ -1081,11 +1362,22 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_18.0_iOS.yaml",
+        "sha256": "817f322cd293dac2ee9ff6880a2a6433055540225912e515864c94dbc97080f7"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project."
     ]
   },
   "safari_ios_26_0": {
@@ -1108,11 +1400,23 @@
       {
         "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
         "sha256": "d538d16099404f0d6ab28253430b5ade46ba962ed8f12f64f34ce50b049be7d2"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_26.0_iOS.yaml",
+        "sha256": "f42652cda0baaed181f3c8005fd60dfcbe832a98f9388b562679fbb151888e31"
       }
     ],
     "notes": [
-      "Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).",
-      "Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted."
+      "Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.",
+      "Prefer WebKit and MDN over conflicting public examples: iOS 26 uses iPhone OS 18_6. Safari 26.0 omits zstd (26.3+)."
     ]
   },
   "tor145": {
@@ -1139,16 +1443,24 @@
       {
         "url": "https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/tor_14.5_macOS.yaml",
         "sha256": "292bac1bf752ba3d9e5790ab986d31eeac9517e68c5002a0b5c570e6f575d816"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language",
+        "sha256": "4ffd11a37409e87f77d5f15fb72bc014b39f4911bd0f51cfebec71deb5bf2513"
+      },
+      {
+        "url": "https://www.w3.org/TR/fetch-metadata/",
+        "sha256": "4849a4cd48035165d5336315ba8461cf8640364878073766e2cb56b37d9d63f3"
       }
     ],
     "notes": [
-      "Windows navigation example; Tor retains the established macOS Firefox 128 UA reference."
+      "Fixed macOS Firefox 128 navigation example based on the curl_cffi tor145 reference."
     ]
   },
   "windows_curl_schannel": {
     "profile": "windows_curl_schannel",
-    "kind": "minimal-http-example",
-    "evidence": "application-fallback",
+    "kind": "http-client-example",
+    "evidence": "local-client-example",
     "sources": [
       {
         "url": "https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py",
@@ -1168,8 +1480,7 @@
       }
     ],
     "notes": [
-      "Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.",
-      "curl CLI and libcurl differ; version and --compressed are caller choices."
+      "curl CLI 8.22.0 UA and Accept from a Windows loopback test; also offered as a CLI example with OpenSSL. Not a libcurl default. Identity explicitly requests no content coding."
     ]
   },
   "windows_dotnet_schannel": {

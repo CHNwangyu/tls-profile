@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tls-profile enable(config) v3",
+  "description": "Use one object. Omit uncertain fields. Native capabilities and cross-field rules are checked by enable().",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "base": {
+      "type": "string",
+      "enum": [ "360_11", "360_7_5", "android11_okhttp", "boringssl", "chrome110", "chrome120", "chrome136", "chrome150", "chrome158", "curl_openssl", "dotnet8_openssl", "edge101", "edge157", "edge99", "firefox120_auto", "firefox133", "firefox135", "firefox144", "firefox148", "gnutls", "go_net_http", "httpx_h1", "httpx_h2", "ios12_1", "ios13", "ios14", "ios_app13", "java17_jsse", "java8_jsse", "mbedtls", "mesh_android2", "mesh_ios2", "mms_ios", "node_h1", "node_h2", "okhttp4_android_10", "okhttp4_android_7", "okhttp4_android_8", "okhttp4_android_9", "openssl_1_0_2", "openssl_1_1_1", "python_stock", "requests_313", "rustls", "safari16_auto", "safari180_ios", "safari18_macos", "safari26_macos", "safari_ios26", "safari_ios_18_0", "safari_ios_26_0", "tor145", "windows_curl_schannel", "windows_dotnet_schannel", "wolfssl" ],
+      "description": "Fixed public profile; other keys inherit its values."
+    },
+    "tls_min": {
+      "type": "string",
+      "enum": [ "1.2", "1.3" ]
+    },
+    "tls_max": {
+      "type": "string",
+      "enum": [ "1.2", "1.3" ]
+    },
+    "alpn": {
+      "description": "Use [] to omit ALPN and use HTTP/1.1, or an ordered subset of the base protocols. Narrowing a wider list to only h2 requires successful HTTP/2 negotiation.",
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [ "h2", "http/1.1" ]
+          }
+        },
+        {
+          "description": "Unmodified historical vectors only on their own base.",
+          "enum": [
+            [
+              "spdy/2",
+              "spdy/3",
+              "spdy/3.1",
+              "http/1.1"
+            ],
+            [
+              "h2",
+              "h2-16",
+              "h2-15",
+              "h2-14",
+              "spdy/3.1",
+              "spdy/3"
+            ]
+          ]
+        }
+      ]
+    },
+    "cipher_suites": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 38,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "enum": [47, 53, 156, 157, 255, 2570, 4865, 4866, 4867, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 49161, 49162, 49171, 49172, 49187, 49188, 49191, 49192, 49195, 49196, 49199, 49200, 51914, 52392, 52393, 56026, 60138, 64250]
+          }
+        },
+        {
+          "description": "Unmodified historical vectors only on their own base.",
+          "enum": [
+            [27242, 4865, 4866, 4867, 49195, 49199, 49196, 49200, 52393, 52392, 49171, 49172, 156, 157, 47, 53, 10],
+            [49162, 49172, 57, 107, 53, 61, 49159, 49161, 49187, 49169, 49171, 49191, 51, 103, 50, 5, 4, 47, 60, 10],
+            [4866, 4867, 4865, 49196, 49200, 159, 52393, 52392, 52394, 49195, 49199, 158, 49188, 49192, 107, 49187, 49191, 103, 49162, 49172, 57, 49161, 49171, 51, 157, 156, 61, 60, 53, 47, 255],
+            [4865, 4867, 4866, 49195, 49199, 52393, 52392, 49196, 49200, 49162, 49161, 49171, 49172, 51, 57, 156, 157, 47, 53],
+            [4866, 4867, 4865, 49196, 49200, 163, 159, 52393, 52392, 52394, 49327, 49325, 49315, 49311, 49245, 49249, 49239, 49235, 49195, 49199, 162, 158, 49326, 49324, 49314, 49310, 49244, 49248, 49238, 49234, 49188, 49192, 107, 106, 49267, 49271, 196, 195, 49187, 49191, 103, 64, 49266, 49270, 190, 189, 49162, 49172, 57, 56, 136, 135, 49161, 49171, 51, 50, 69, 68, 157, 49313, 49309, 49233, 156, 49312, 49308, 49232, 61, 192, 60, 186, 53, 132, 47, 65, 255],
+            [4866, 4867, 4865, 49196, 49200, 49195, 49199, 52393, 52392, 49188, 49192, 49187, 49191, 159, 158, 107, 103, 255],
+            [49196, 49195, 49188, 49187, 49162, 49161, 52393, 49200, 49199, 49192, 49191, 49172, 49171, 52392, 157, 156, 61, 60, 53, 47, 49160, 49170, 10],
+            [4865, 4866, 4867, 49196, 49195, 49188, 49187, 49162, 49161, 52393, 49200, 49199, 49192, 49191, 49172, 49171, 52392, 157, 156, 61, 60, 53, 47, 49160, 49170, 10],
+            [39578, 4865, 4866, 4867, 49196, 49195, 52393, 49200, 49199, 52392, 49188, 49187, 49162, 49161, 49192, 49191, 49172, 49171, 157, 156, 61, 60, 53, 47, 49160, 49170, 10],
+            [4866, 4865, 4867, 49196, 49195, 52393, 49200, 52392, 49199, 159, 52394, 163, 158, 162, 49188, 49192, 49187, 49191, 107, 106, 103, 64, 49162, 49172, 49161, 49171, 57, 56, 51, 50, 255],
+            [49188, 49192, 61, 49190, 49194, 107, 106, 49162, 49172, 53, 49157, 49167, 57, 56, 49187, 49191, 60, 49189, 49193, 103, 64, 49161, 49171, 47, 49156, 49166, 51, 50, 49196, 49195, 49200, 157, 49198, 49202, 159, 163, 49199, 156, 49197, 49201, 158, 162, 255],
+            [52392, 52393, 52394, 49196, 49200, 159, 49325, 49311, 49188, 49192, 107, 49162, 49172, 57, 49327, 49315, 49287, 49291, 49277, 49267, 49271, 196, 136, 49195, 49199, 158, 49324, 49310, 49187, 49191, 103, 49161, 49171, 51, 49326, 49314, 49286, 49290, 49276, 49266, 49270, 190, 69, 157, 49309, 61, 53, 49202, 49194, 49167, 49198, 49190, 49157, 49313, 49275, 192, 132, 49293, 49273, 49289, 49269, 156, 49308, 60, 47, 49201, 49193, 49166, 49197, 49189, 49156, 49312, 49274, 186, 65, 49292, 49272, 49288, 49268, 255],
+            [4867, 4865, 4866, 52393, 52392, 49195, 49199, 49196, 49200, 49161, 49171, 49162, 49172, 156, 157, 47, 53, 10],
+            [4866, 4867, 4865, 49199, 49195, 49200, 49196, 158, 49191, 103, 49192, 107, 163, 159, 52393, 52392, 52394, 49325, 49311, 49245, 49249, 49239, 49235, 162, 49324, 49310, 49244, 49248, 49238, 49234, 49188, 106, 49187, 64, 49162, 49172, 57, 56, 49161, 49171, 51, 50, 157, 49309, 49233, 156, 49308, 49232, 61, 60, 53, 47],
+            [49200, 49196, 49192, 49188, 49172, 49162, 165, 163, 161, 159, 107, 106, 105, 104, 57, 56, 55, 54, 136, 135, 134, 133, 49202, 49198, 49194, 49190, 49167, 49157, 157, 61, 53, 132, 49199, 49195, 49191, 49187, 49171, 49161, 164, 162, 160, 158, 103, 64, 63, 62, 51, 50, 49, 48, 154, 153, 152, 151, 69, 68, 67, 66, 49201, 49197, 49193, 49189, 49166, 49156, 156, 60, 47, 150, 65, 7, 49169, 49159, 49164, 49154, 5, 4, 49170, 49160, 22, 19, 16, 13, 49165, 49155, 10, 255],
+            [4866, 4867, 4865, 49196, 49200, 49195, 49199, 52393, 52392, 49188, 49192, 49187, 49191, 159, 158, 107, 103],
+            [6682, 4865, 4866, 4867, 49196, 49195, 52393, 49200, 49199, 52392, 49162, 49161, 49172, 49171, 157, 156, 53, 47, 49160, 49170, 10],
+            [56026, 4865, 4866, 4867, 49196, 49195, 52393, 49200, 49199, 52392, 49162, 49161, 49172, 49171, 157, 156, 53, 47, 49160, 49170, 10],
+            [43690, 4865, 4866, 4867, 49196, 49195, 52393, 49200, 49199, 52392, 49162, 49161, 49172, 49171, 157, 156, 53, 47, 49160, 49170, 10],
+            [43690, 4866, 4867, 4865, 49196, 49195, 52393, 49200, 49199, 52392, 49162, 49161, 49172, 49171, 157, 156, 53, 47, 49160, 49170, 10],
+            [2570, 4866, 4867, 4865, 49196, 49195, 52393, 49200, 49199, 52392, 49162, 49161, 49172, 49171, 157, 156, 53, 47, 49160, 49170, 10],
+            [4866, 4865, 49196, 49195, 49200, 49199, 49188, 49187, 49192, 49191, 49162, 49161, 49172, 49171, 157, 156, 61, 60, 53, 47],
+            [4865, 4866, 4867, 4868, 4869, 49332, 49333, 49196, 49195, 49200, 49199, 159, 158, 171, 170, 52393, 52392, 52394, 49191, 49187, 49192, 49188, 49162, 49161, 49159, 49160, 49172, 49171, 49169, 49170, 49324, 49326, 49327, 107, 103, 57, 51, 22, 52244, 52243, 52245, 49158, 179, 178, 49318, 49319, 52395, 52396, 52397, 49207, 181, 49210, 180, 69, 136, 190, 196]
+          ]
+        }
+      ],
+      "description": "Use at least one suite per enabled TLS version. Unchanged native offers may also include historical IDs."
+    },
+    "supported_groups": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 29,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "enum": [23, 24, 25, 29, 30, 256, 257, 258, 259, 260, 2570, 4587, 4588, 4589, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250]
+          }
+        },
+        {
+          "description": "Unmodified historical vectors only on their own base.",
+          "enum": [
+            [23, 24, 25, 9, 10, 11, 12, 13, 14, 22],
+            [25, 28, 24, 27, 23, 22, 26, 21, 20, 19, 18, 29, 30],
+            [23, 25, 28, 27, 24, 26, 22, 14, 13, 11, 12, 9, 10],
+            [25, 28, 24, 27, 30, 23, 22, 26, 29, 21, 20, 257, 256]
+          ]
+        }
+      ],
+      "description": "Ordered group IDs. GREASE is never a real key share."
+    },
+    "key_share_groups": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "enum": [23, 24, 25, 29, 30, 256, 257, 258, 259, 260, 4587, 4588, 4589, 2570, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250]
+      },
+      "description": "Ordered subset of explicit supported_groups, up to four real shares and an optional leading GREASE ID. Empty only for TLS 1.2."
+    },
+    "signature_algorithms": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 14,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "enum": [1025, 1027, 1281, 1283, 1537, 1539, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059]
+          }
+        },
+        {
+          "description": "Unmodified historical vectors only on their own base.",
+          "enum": [
+            [1027, 2052, 1025, 1283, 2053, 1281, 2054, 1537, 513],
+            [1025, 1281, 513, 1027, 1283, 515, 1026, 514],
+            [2308, 2309, 2310, 1027, 2052, 1025, 1283, 2053, 1281, 2054, 1537],
+            [1027, 1283, 1539, 2055, 2056, 2057, 2058, 2059, 2052, 2053, 2054, 1025, 1281, 1537, 771, 769, 770, 1026, 1282, 1538],
+            [1027, 1283, 1539, 2052, 2053, 2054, 1025, 1281, 1537, 515, 513],
+            [1027, 2052, 1025, 1283, 515, 2053, 2053, 1281, 2054, 1537, 513],
+            [1027, 1283, 1539, 2055, 2056, 2052, 2053, 2054, 2057, 2058, 2059, 1025, 1281, 1537, 1026, 771, 769, 770],
+            [1539, 1537, 1283, 1281, 1027, 1025, 1026, 515, 513, 514],
+            [1539, 1537, 1283, 1281, 1027, 1025, 771, 769],
+            [2309, 2310, 2308, 1027, 1283, 1539, 2055, 2056, 2074, 2075, 2076, 2057, 2058, 2059, 2052, 2053, 2054, 1025, 1281, 1537, 771, 769, 770, 1026, 1282, 1538],
+            [1537, 1539, 1281, 1283, 1025, 1027, 769, 771, 513, 515],
+            [1027, 1025, 1283, 1281, 1539, 1537, 513],
+            [1537, 1538, 1539, 1281, 1282, 1283, 1025, 1026, 1027, 769, 770, 771, 513, 514, 515],
+            [1027, 1283, 1539, 2055, 2056, 2057, 2058, 2059, 2052, 2053, 2054, 1025, 1281, 1537, 771, 515, 769, 513, 770, 514, 1026, 1282, 1538],
+            [1027, 2052, 1025, 1283, 2053, 2053, 1281, 2054, 1537, 513],
+            [2052, 2053, 2054, 1025, 1281, 513, 1027, 1283, 515, 514, 1537, 1539],
+            [1539, 1283, 1027, 515, 2055, 2056, 2054, 2059, 2053, 2058, 2052, 2057, 1537, 1281, 1025, 769, 513]
+          ]
+        }
+      ],
+      "description": "Ordered scheme IDs. A legacy vector with duplicates can only be inherited exactly."
+    },
+    "extension_order": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 45,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "enum": [0, 5, 10, 11, 13, 15, 16, 17, 18, 21, 22, 23, 27, 28, 34, 35, 43, 45, 49, 50, 51, 2570, 6682, 10794, 13172, 14906, 17513, 17613, 19018, 23130, 27242, 30031, 30032, 31354, 35466, 39578, 43690, 47802, 51764, 51914, 56026, 60138, 64250, 65037, 65281]
+      },
+      "description": "Priority of applicable extensions. Unlisted extensions can still be sent."
+    },
+    "point_formats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "enum": [0, 1, 2]
+      },
+      "description": "Must include uncompressed (0).",
+      "contains": {
+        "const": 0
+      }
+    },
+    "grease_extensions": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "enum": [2570, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250]
+      },
+      "description": "Up to two GREASE extension IDs. Cipher and group GREASE IDs belong in their own arrays."
+    },
+    "grease_extension_lengths": {
+      "type": "array", "maxItems": 2,
+      "items": {"enum": [0, 1]},
+      "description": "[] means all empty; otherwise one zero-byte count per GREASE extension."
+    },
+    "grease_version": {
+      "enum": ["auto", null, 2570, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250],
+      "description": "auto follows the leading cipher; null omits the marker; an RFC 8701 ID overrides it."
+    },
+    "ech_grease_size": {
+      "enum": [null, 186, 218, 250, 282],
+      "description": "Total ECH GREASE extension payload length; null keeps random sizing."
+    },
+    "permute_extensions": {
+      "type": "boolean",
+      "description": "Shuffle ordered extensions per connection, preserving GREASE and padding slots."
+    },
+    "ech_grease": {
+      "type": "boolean"
+    },
+    "alps": {
+      "enum": [
+        null,
+        17513,
+        17613
+      ],
+      "description": "Requires TLS 1.3 and h2 when enabled."
+    },
+    "certificate_compression": {
+      "anyOf": [
+        {"type": "array", "maxItems": 3, "uniqueItems": true, "items": {"enum": [1, 2, 3]}},
+        {"const": [65535]}
+      ],
+      "description": "RFC 8879: ordered zlib, Brotli and Zstandard IDs supported by the runtime; [] off; [65535] placeholder."
+    },
+    "padding_bytes": {
+      "anyOf": [
+        {"type": "integer", "minimum": 0, "maximum": 4096},
+        {"enum": [null, "auto"]}
+      ],
+      "description": "null omits padding; zero emits an empty extension; auto applies length-sensitive TLS padding."
+    },
+    "session_ticket": {
+      "type": "boolean"
+    },
+    "status_request": {
+      "type": "boolean"
+    },
+    "signed_certificate_timestamp": {
+      "type": "boolean"
+    },
+    "psk_key_exchange_modes": {
+      "type": "boolean"
+    },
+    "extended_master_secret": {
+      "type": "boolean"
+    },
+    "encrypt_then_mac": {
+      "type": "boolean"
+    },
+    "renegotiation_info": {
+      "type": "boolean"
+    },
+    "native_extensions": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "enum": [15, 17, 28, 34, 49, 50, 13172, 30031, 30032, 51764]
+      },
+      "description": "A subset of the base extensions. ID 49 can also enable TLS 1.3 post-handshake authentication on other bases. No raw payloads."
+    },
+    "http2": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "settings": {
+          "description": "Setting 6 advertises the header list limit. The local decoding limit is capped at 256 KiB; omit 6 for the default 64 KiB.",
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "allOf": [
+            {"contains": {"prefixItems": [{"const": 1}]}, "minContains": 0, "maxContains": 1},
+            {"contains": {"prefixItems": [{"const": 2}]}, "minContains": 0, "maxContains": 1},
+            {"contains": {"prefixItems": [{"const": 3}]}, "minContains": 0, "maxContains": 1},
+            {"contains": {"prefixItems": [{"const": 4}]}, "minContains": 0, "maxContains": 1},
+            {"contains": {"prefixItems": [{"const": 5}]}, "minContains": 0, "maxContains": 1},
+            {"contains": {"prefixItems": [{"const": 6}]}, "minContains": 0, "maxContains": 1},
+            {"contains": {"prefixItems": [{"const": 8}]}, "minContains": 0, "maxContains": 1},
+            {"contains": {"prefixItems": [{"const": 9}]}, "minContains": 0, "maxContains": 1}
+          ],
+          "items": {
+            "oneOf": [
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 1
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65536
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 2
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 3
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 4
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 5
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 16384,
+                    "maximum": 16777215
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 6
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4294967295
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 8
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "const": 9
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "window_increment": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147418112
+        },
+        "header_order": {
+          "enum": [ "masp", "maps", "msap", "mspa", "mpas", "mpsa", "amsp", "amps", "asmp", "aspm", "apms", "apsm", "smap", "smpa", "samp", "sapm", "spma", "spam", "pmas", "pmsa", "pams", "pasm", "psma", "psam" ]
+        },
+        "priority_weight": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 256
+        },
+        "initial_stream_id": {
+          "description": "First client stream ID. Null derives it from priority_tree, or 1 without a tree. Explicit IDs must be above the tree.",
+          "anyOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 1, "maximum": 2147483647, "not": {"multipleOf": 2}}
+          ]
+        },
+        "priority_depends_on": {
+          "type": "integer", "minimum": 0, "maximum": 2147483645,
+          "anyOf": [{"const": 0}, {"not": {"multipleOf": 2}}],
+          "description": "0 or an odd stream in priority_tree. Nonzero requires a weight."
+        },
+        "priority_exclusive": {
+          "type": "boolean"
+        },
+        "priority_tree": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "not": {"multipleOf": 2},
+                "maximum": 2147483645
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "anyOf": [{"const": 0}, {"not": {"multipleOf": 2}}],
+                "maximum": 2147483645
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 256
+              }
+            ]
+          }
+        },
+        "firefox_headers": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "type": "object", "required": ["priority_weight"],
+        "properties": {"priority_weight": {"type": "null"}}
+      },
+      "then": {
+        "properties": {
+          "priority_exclusive": {"const": false},
+          "priority_depends_on": {"const": 0}
+        }
+      },
+      "description": "Partial field overrides. Lists replace their previous values. Null only for bases without HTTP/2."
+    }
+  },
+  "required": [
+    "base"
+  ],
+  "allOf": [
+    {
+      "if": {"required": ["ech_grease"], "properties": {"ech_grease": {"const": false}}},
+      "then": {"properties": {"ech_grease_size": {"type": "null"}}}
+    },
+    {
+      "if": {
+        "required": ["tls_min", "renegotiation_info"],
+        "properties": {"tls_min": {"const": "1.2"}, "renegotiation_info": {"const": false}}
+      },
+      "then": {"properties": {"cipher_suites": {"contains": {"const": 255}}}}
+    }
+  ],
+  "dependentRequired": {
+    "key_share_groups": [
+      "supported_groups"
+    ]
+  },
+  "if": {
+    "properties": {
+      "tls_max": {
+        "const": "1.2"
+      }
+    },
+    "required": [
+      "tls_max"
+    ]
+  },
+  "then": {
+    "properties": {
+      "tls_min": {
+        "const": "1.2"
+      }
+    }
+  }
+}

@@ -1,80 +1,108 @@
 # Header recommendations / 推荐请求头
 
-Version 0.2.9. All 52 profiles have explicit header guidance and provenance. / 52 个模板均有明确建议及来源。
+[返回首页](../README.md#zh-headers) · [Back to README](../README.md#en-headers) · [示例 / Examples](header_examples.json) · [来源 / Sources](header_hints.json)
+
+**0.3.0** · 55 个模板均有明确建议及来源。All 55 profiles have header guidance and sources.
 
 These are opt-in examples, not a claim of full real-browser captures. Browser examples assume a direct HTTPS top-level navigation (`Sec-Fetch-Site: none`). Change Fetch metadata for other origins/subresources. Cookie, Authorization, Origin, Referer, Host and request-body headers depend on business context and are never fabricated. / 这些是显式启用的示例，浏览器头按直接 HTTPS 顶层导航；跨站、资源、API 请求需调整。Cookie、鉴权、Origin、Referer、Host 和正文头由业务决定。
 
-Minimal HTTP examples are explicitly marked below. Their UA remains None where the TLS template cannot identify an HTTP application. / 无法从 TLS 推断 HTTP 客户端的模板采用下表明确标注的最小 HTTP 示例，UA 保持 None，由业务提供。
+`recommended_headers()` includes the suggested UA by default. Use `include_user_agent=False` to omit it. The 16 minimal HTTP examples have no suggested UA, so the key is absent unless you provide `user_agent`.
+
+`recommended_headers()` 默认包含推荐 UA，可传 `include_user_agent=False` 省略。16 个最小 HTTP 示例没有推荐 UA，只有显式传入 `user_agent` 时才会包含该字段。
+
+The 39 profiles with UA examples offer 85 profile/platform combinations. Chrome and Firefox support `windows` (default), `linux`, `macos`, `android` (phone) and `android_tablet`. Edge supports the three desktop choices. Android changes HTTP examples only, not the TLS profile. Chrome uses the reduced Android 10/K format; Firefox uses Android 14 as an example.
+
+`request_kind=None` keeps the profile default. For browsers, `"navigation"` describes direct HTTPS navigation. `"api"` uses `Accept: */*` and omits Sec-Fetch, Upgrade-Insecure-Requests and navigation Priority. Specify `accept_language` as an HTTP language list. Set `include_client_hints=False` to omit Chromium UA-CH, for example with your own `user_agent="my-service/1"`. An explicit UA overrides the helper’s `include_user_agent` setting.
+
+39 个有 UA 的模板共 85 种模板与平台组合。Chrome 和 Firefox 支持 `windows`（默认）、`linux`、`macos`、`android`（手机）与 `android_tablet`（平板），Edge 支持前三种。Android 只改变 HTTP 示例，TLS 模板不变。Chrome 使用精简后的 Android 10/K 格式，Firefox 以 Android 14 为例。
+
+`request_kind=None` 沿用模板默认场景；浏览器的 `"navigation"` 表示直接 HTTPS 导航，`"api"` 使用 `Accept: */*` 并省略 Sec-Fetch、Upgrade-Insecure-Requests 和导航 priority。`accept_language` 接受带权重的语言列表。用自己的 `user_agent="my-service/1"` 时，可设 `include_client_hints=False` 省略 Chromium UA-CH。查询时显式传 UA 优先于 `include_user_agent`。
+
+All options above belong to `recommended_headers`. Use Requests' `headers=` or `session.headers` to apply them. / 上面各项均为 `recommended_headers` 的参数。使用 Requests 的 `headers=` 或 `session.headers` 显式应用。
 
 ```python
-import tls_profile
-headers = tls_profile.recommended_headers("go_net_http", include_user_agent=True)
-print(headers)
-print(tls_profile.header_hint_info("go_net_http"))
+import tls_profile as tp
+
+name = "chrome136"
+print(tp.profile_info(name)["platforms"])
+headers = tp.recommended_headers(
+    name, platform="linux", accept_language="zh-CN,zh;q=0.9", request_kind="api"
+)
+print(headers.get("User-Agent"))
+with tp.Session(name) as session:
+    session.headers.update(headers)
+    print(session.headers)
 ```
 
-Accept-Encoding is limited to installed urllib3 decoders; identity means no content coding. Public helper calls do not modify any Session. Session browser_headers=True explicitly applies examples; request headers take precedence. / 压缩协商取决于已安装解码器；identity 表示不使用内容编码。查询不修改 Session，显式 browser_headers=True 才应用，单次请求头优先。
+Edge 99/101 retain full builds; Safari 18/26 use the reference field order and Priority. Go defaults to the HTTP/2 example (specify `user_agent="Go-http-client/1.1"` for HTTP/1.1), OkHttp omits application Accept, and Java 8 uses 8u181. Header examples are static; they do not change after ALPN or redirects.
+
+Edge 99/101 使用完整版本，Safari 18/26 采用参考顺序和 priority。Go 默认采用 HTTP/2 示例（HTTP/1.1 请显式指定 `user_agent="Go-http-client/1.1"`），OkHttp 不再添加应用层 Accept，Java 8 以 8u181 为例。推荐头是静态示例，不随 ALPN 协商、跳转或请求方法自动变化。
+
+`Accept-Encoding` depends on installed urllib3 decoders. HTTP/2 removes Connection and handles pseudo-headers separately. / 压缩协商取决于已安装的解码器。HTTP/2 会移除 Connection，伪头单独处理。
+
+[Sources / 来源](header_hints.json) · [Examples / 示例](header_examples.json) · [Session order and migration / 会话顺序与迁移](MIGRATION_0.3.md)
 
 | Profile | Kind / 类型 | UA hint / UA 提示 | Recommendation / 建议 |
 | --- | --- | --- | --- |
 | `360_11` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 | `360_7_5` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `android11_okhttp` | http-client-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
+| `android11_okhttp` | http-client-example | default | Connection, Accept-Encoding, User-Agent |
 | `boringssl` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `chrome110` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
-| `chrome120` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
-| `chrome136` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
-| `chrome150` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
-| `chrome158` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
-| `curl_openssl` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
+| `chrome110` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
+| `chrome120` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
+| `chrome136` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
+| `chrome150` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
+| `chrome158` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
+| `curl_openssl` | http-client-example | default | User-Agent, Accept, Accept-Encoding |
 | `dotnet8_openssl` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `edge101` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
-| `edge157` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
-| `edge99` | browser-navigation | available / 有 | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
-| `firefox120_auto` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, TE |
-| `firefox133` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
-| `firefox135` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
-| `firefox144` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
-| `firefox148` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
+| `edge101` | browser-navigation | windows, linux, macos | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
+| `edge157` | browser-navigation | windows, linux, macos | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language, priority |
+| `edge99` | browser-navigation | windows, linux, macos | Connection, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, upgrade-insecure-requests, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-User, Sec-Fetch-Dest, Accept-Encoding, Accept-Language |
+| `firefox120_auto` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, TE |
+| `firefox133` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
+| `firefox135` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
+| `firefox144` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
+| `firefox148` | browser-navigation | windows, linux, macos, android, android_tablet | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
 | `gnutls` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `go_net_http` | http-client-example | available / 有 | Connection, User-Agent, Accept-Encoding |
-| `ios12_1` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
-| `ios13` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
-| `ios14` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
+| `go_net_http` | http-client-example | default | Accept-Encoding, User-Agent |
+| `httpx_h1` | http-client-example | default | Accept, Accept-Encoding, Connection, User-Agent |
+| `httpx_h2` | http-client-example | default | Accept, Accept-Encoding, Connection, User-Agent |
+| `ios12_1` | browser-navigation | default | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
+| `ios13` | browser-navigation | default | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
+| `ios14` | browser-navigation | default | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
 | `ios_app13` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `java17_jsse` | http-client-example | available / 有 | Connection, User-Agent, Accept, Accept-Encoding |
-| `java8_jsse` | http-client-example | available / 有 | Connection, User-Agent, Accept, Accept-Encoding |
+| `java17_jsse` | http-client-example | default | User-Agent, Accept, Connection, Accept-Encoding |
+| `java8_jsse` | http-client-example | default | User-Agent, Accept, Connection, Accept-Encoding |
 | `mbedtls` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 | `mesh_android2` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 | `mesh_ios2` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 | `mms_ios` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `node_h1` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
+| `node_h1` | http-client-example | default | Connection, Accept, Accept-Language, Sec-Fetch-Mode, User-Agent, Accept-Encoding |
 | `node_h2` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `okhttp4_android_10` | http-client-example | available / 有 | Connection, User-Agent, Accept, Accept-Encoding |
-| `okhttp4_android_7` | http-client-example | available / 有 | Connection, User-Agent, Accept, Accept-Encoding |
-| `okhttp4_android_8` | http-client-example | available / 有 | Connection, User-Agent, Accept, Accept-Encoding |
-| `okhttp4_android_9` | http-client-example | available / 有 | Connection, User-Agent, Accept, Accept-Encoding |
+| `okhttp4_android_10` | http-client-example | default | Connection, Accept-Encoding, User-Agent |
+| `okhttp4_android_7` | http-client-example | default | Connection, Accept-Encoding, User-Agent |
+| `okhttp4_android_8` | http-client-example | default | Connection, Accept-Encoding, User-Agent |
+| `okhttp4_android_9` | http-client-example | default | Connection, Accept-Encoding, User-Agent |
 | `openssl_1_0_2` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 | `openssl_1_1_1` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `python_stock` | http-client-example | available / 有 | Connection, User-Agent, Accept, Accept-Encoding |
+| `python_stock` | http-client-example | default | User-Agent, Accept-Encoding, Accept, Connection |
+| `requests_313` | http-client-example | default | User-Agent, Accept-Encoding, Accept, Connection |
 | `rustls` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
-| `safari16_auto` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
-| `safari180_ios` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding, Accept-Language |
-| `safari18_macos` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding, Accept-Language |
-| `safari26_macos` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding, Accept-Language |
-| `safari_ios26` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding, Accept-Language |
-| `safari_ios_18_0` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding, Accept-Language |
-| `safari_ios_26_0` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Accept-Encoding, Accept-Language |
-| `tor145` | browser-navigation | available / 有 | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Sec-GPC, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
-| `windows_curl_schannel` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
+| `safari16_auto` | browser-navigation | default | Connection, User-Agent, Accept, Accept-Encoding, Accept-Language |
+| `safari180_ios` | browser-navigation | default | Connection, Sec-Fetch-Dest, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Accept-Language, priority, Accept-Encoding |
+| `safari18_macos` | browser-navigation | default | Connection, Sec-Fetch-Dest, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Accept-Language, priority, Accept-Encoding |
+| `safari26_macos` | browser-navigation | default | Connection, Sec-Fetch-Dest, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Accept-Language, priority, Accept-Encoding |
+| `safari_ios26` | browser-navigation | default | Connection, Sec-Fetch-Dest, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Accept-Language, priority, Accept-Encoding |
+| `safari_ios_18_0` | browser-navigation | default | Connection, Sec-Fetch-Dest, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Accept-Language, priority, Accept-Encoding |
+| `safari_ios_26_0` | browser-navigation | default | Connection, Sec-Fetch-Dest, User-Agent, Accept, Sec-Fetch-Site, Sec-Fetch-Mode, Accept-Language, priority, Accept-Encoding |
+| `tor145` | browser-navigation | default | Connection, User-Agent, Accept, Accept-Language, Accept-Encoding, Sec-GPC, Upgrade-Insecure-Requests, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, priority, TE |
+| `windows_curl_schannel` | http-client-example | default | User-Agent, Accept, Accept-Encoding |
 | `windows_dotnet_schannel` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 | `wolfssl` | minimal-http-example | caller supplied / 业务指定 | Connection, Accept, Accept-Encoding |
 
-[Full header values and UA examples for all 52 profiles / 全部推荐头值与 UA 示例](header_examples.json). Compression and Python UA depend on installed dependencies. / 压缩算法和 Python UA 随已安装依赖变化。
+[All header and UA examples / 全部推荐头与 UA](header_examples.json)
 
 ## Sources and limitations / 来源与限制
-
-Fetched public upstream sources and browser reference captures on 2026-12-02; each bundled entry stores the original URL and SHA256 of the fetched snapshot. These hashes identify research snapshots, not immutable URL content. Raw snapshots and failed lookups are preserved in local reports/headers-0.2.8/sources. / 公开源于 2026-12-02 获取；包内每条记录含原始 URL 及获取快照 SHA256，URL 未来可能变化。原始快照与失败查询保存在本地报告。
 
 ### 360_11
 
@@ -94,7 +122,7 @@ No reliable version-matched 360 header capture was found. Do not infer Chromium 
 
 ### android11_okhttp
 
-OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA.
+OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version.
 
 - https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt
 
@@ -108,56 +136,80 @@ Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 k
 ### chrome110
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
+Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_110.0.5481.177_win10.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://www.chromium.org/updates/ua-reduction/
 
 ### chrome120
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
+Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_120.0.6099.109_macOS.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://www.chromium.org/updates/ua-reduction/
 
 ### chrome136
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
+Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_136.0.7103.93.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://www.chromium.org/updates/ua-reduction/
 
 ### chrome150
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
+Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/chrome_150.0.7871.127_macOS.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://www.chromium.org/updates/ua-reduction/
 
 ### chrome158
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
+Android phone and tablet UA examples follow Chromium UA reduction from Chrome 110. Platform changes HTTP hints only, not the TLS engine.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://www.chromium.org/updates/ua-reduction/
 
 ### curl_openssl
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
-curl CLI and libcurl differ; version and --compressed are caller choices.
+curl CLI 8.22.0 UA and Accept from a Windows loopback test; also offered as a CLI example with OpenSSL. Not a libcurl default. Identity explicitly requests no content coding.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
@@ -176,79 +228,105 @@ HttpClient does not have a universal default UA.
 ### edge101
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
+Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/edge_101.0.1210.47_win10.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### edge157
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### edge99
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
+Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
+Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/chromium/chromium/main/components/embedder_support/user_agent_utils.cc
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/edge_99.0.1150.30_win10.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### firefox120_auto
 
-Windows navigation example; Tor retains the established macOS Firefox 128 UA reference.
+Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_120_0_RELEASE/modules/libpref/init/all.js
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox
 
 ### firefox133
 
-Windows navigation example; Tor retains the established macOS Firefox 128 UA reference.
+Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_133.0.3_linux.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox
 
 ### firefox135
 
-Windows navigation example; Tor retains the established macOS Firefox 128 UA reference.
+Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_135.0.1_linux.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox
 
 ### firefox144
 
-Windows navigation example; Tor retains the established macOS Firefox 128 UA reference.
+Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/firefox_144.0.0_linux.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox
 
 ### firefox148
 
-Windows navigation example; Tor retains the established macOS Firefox 128 UA reference.
+Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS; phone and tablet follow the MDN Firefox Android format. No separate mobile TLS capture.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent/Firefox
 
 ### gnutls
 
@@ -259,40 +337,57 @@ Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 k
 
 ### go_net_http
 
-Go net/http default UA and GET gzip behavior. Request method, ranges and compression options can change actual headers.
+HTTP/2 GET example (Go 1.26.5). Header suggestions are static, not selected after ALPN. For HTTP/1.1 use user_agent="Go-http-client/1.1". Ranges, method and compression settings can affect gzip.
 
 - https://raw.githubusercontent.com/golang/go/master/src/net/http/request.go
 - https://raw.githubusercontent.com/golang/go/master/src/net/http/transport.go
+- https://github.com/golang/go/blob/go1.26.5/src/net/http/h2_bundle.go
+- https://github.com/golang/go/blob/go1.26.5/src/net/http/internal/httpcommon/httpcommon.go
+
+### httpx_h1
+
+HTTPX 0.28.1, CPython 3.13 / OpenSSL 3.0. The example includes the UA by default; Accept-Encoding follows the available response decoders.
+
+- https://github.com/encode/httpx/blob/0.28.1/httpx/_client.py
+
+### httpx_h2
+
+HTTPX 0.28.1, CPython 3.13 / OpenSSL 3.0. The example includes the UA by default; Accept-Encoding follows the available response decoders.
+
+- https://github.com/encode/httpx/blob/0.28.1/httpx/_client.py
 
 ### ios12_1
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Legacy navigation example. No Sec-Fetch fields before Safari 16.4.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### ios13
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Legacy navigation example. No Sec-Fetch fields before Safari 16.4.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### ios14
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Legacy navigation example. No Sec-Fetch fields before Safari 16.4.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### ios_app13
 
@@ -305,14 +400,14 @@ App-specific template; bundle/version/authentication/cookies and request context
 
 ### java17_jsse
 
-Example chooses HttpURLConnection. Java 17 java.net.http instead sends Java-http-client/<runtime version>. JSSE alone does not specify HTTP headers. UA major-only hints are examples; substitute the real JRE version. Accept-Encoding identity is an explicit application choice, not an upstream default.
+HttpURLConnection example (Java 8u181 from a local reference, Java 17 major-only). JSSE alone does not identify an HTTP client. Use the actual JRE version. Accept-Encoding identity is explicit.
 
 - https://raw.githubusercontent.com/openjdk/jdk17u/master/src/java.base/share/classes/sun/net/www/protocol/http/HttpURLConnection.java
 - https://raw.githubusercontent.com/openjdk/jdk17u/master/src/java.net.http/share/classes/jdk/internal/net/http/HttpRequestImpl.java
 
 ### java8_jsse
 
-Example chooses HttpURLConnection. Java 17 java.net.http instead sends Java-http-client/<runtime version>. JSSE alone does not specify HTTP headers. UA major-only hints are examples; substitute the real JRE version. Accept-Encoding identity is an explicit application choice, not an upstream default.
+HttpURLConnection example (Java 8u181 from a local reference, Java 17 major-only). JSSE alone does not identify an HTTP client. Use the actual JRE version. Accept-Encoding identity is explicit.
 
 - https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/sun/net/www/protocol/http/HttpURLConnection.java
 - https://raw.githubusercontent.com/openjdk/jdk17u/master/src/java.net.http/share/classes/jdk/internal/net/http/HttpRequestImpl.java
@@ -353,8 +448,7 @@ App-specific template; bundle/version/authentication/cookies and request context
 
 ### node_h1
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
-Node core http/http2 does not imply fetch/Undici headers; the two APIs must not be mixed.
+Node 24.18.0 fetch HTTP/1 example from a local echo test, not a default for core http or HTTP/2. Compression limited to gzip/deflate.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
@@ -371,25 +465,25 @@ Node core http/http2 does not imply fetch/Undici headers; the two APIs must not 
 
 ### okhttp4_android_10
 
-OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA.
+OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version.
 
 - https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt
 
 ### okhttp4_android_7
 
-OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA.
+OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version.
 
 - https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt
 
 ### okhttp4_android_8
 
-OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA.
+OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version.
 
 - https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt
 
 ### okhttp4_android_9
 
-OkHttp bridge adds gzip and User-Agent; Accept */* is an application-level suggestion. Android OS version does not identify the OkHttp release. okhttp4_* uses 4.12.0 as a representative v4 example; android11_okhttp needs the application UA.
+OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not set Accept. The Android version alone does not identify the library version.
 
 - https://raw.githubusercontent.com/square/okhttp/parent-4.12.0/okhttp/src/main/kotlin/okhttp3/internal/http/BridgeInterceptor.kt
 
@@ -413,6 +507,12 @@ Python Requests example; UA and supported encodings follow the installed Request
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 
+### requests_313
+
+Requests on CPython 3.13 / OpenSSL 3.0. The optional UA reflects the installed Requests version.
+
+- https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
+
 ### rustls
 
 Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
@@ -422,88 +522,105 @@ Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 k
 
 ### safari16_auto
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Legacy navigation example. No Sec-Fetch fields before Safari 16.4.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### safari180_ios
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_18.0_iOS.yaml
 
 ### safari18_macos
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_18.0_macOS.yaml
 
 ### safari26_macos
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.
+Prefer WebKit and MDN over conflicting public examples: iOS 26 uses iPhone OS 18_6. Safari 26.0 omits zstd (26.3+).
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_26.0_macOS.yaml
 
 ### safari_ios26
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.
+Prefer WebKit and MDN over conflicting public examples: iOS 26 uses iPhone OS 18_6. Safari 26.0 omits zstd (26.3+).
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_26.0_iOS.yaml
 
 ### safari_ios_18_0
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_18.0_iOS.yaml
 
 ### safari_ios_26_0
 
-Navigation example. Safari 26 iOS uses the frozen iPhone OS 18_6 token documented by WebKit. Safari 26.0 does not advertise zstd (MDN: 26.3+).
-Public curl-impersonate Safari 26 signatures conflict with WebKit UA and MDN zstd evidence; those fields follow WebKit/MDN. Unverified Safari priority is omitted.
+Navigation field order and Priority follow the public HTTP/2 example. This is not a device capture from this project.
+Prefer WebKit and MDN over conflicting public examples: iOS 26 uses iPhone OS 18_6. Safari 26.0 omits zstd (26.3+).
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Sec-Fetch-Site.json
 - https://webkit.org/blog/17333/webkit-features-in-safari-26-0/
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
+- https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/safari_26.0_iOS.yaml
 
 ### tor145
 
-Windows navigation example; Tor retains the established macOS Firefox 128 UA reference.
+Fixed macOS Firefox 128 navigation example based on the curl_cffi tor145 reference.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
 - https://raw.githubusercontent.com/mozilla-firefox/firefox/FIREFOX_133_0_RELEASE/modules/libpref/init/all.js
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Priority.json
 - https://raw.githubusercontent.com/lexiforest/curl-impersonate/main/tests/signatures/tor_14.5_macOS.yaml
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+- https://www.w3.org/TR/fetch-metadata/
 
 ### windows_curl_schannel
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
-curl CLI and libcurl differ; version and --compressed are caller choices.
+curl CLI 8.22.0 UA and Accept from a Windows loopback test; also offered as a CLI example with OpenSSL. Not a libcurl default. Identity explicitly requests no content coding.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md

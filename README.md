@@ -1,382 +1,479 @@
 # tls-profile
 
-[English](#english) | [中文](#中文) | [All 52 profiles / 全部 52 个指纹](#all-profiles) | [Fingerprint values / 指纹值](https://github.com/CHNwangyu/tls-profile/blob/main/docs/PROFILES.md)
+[中文](#中文) · [English](#english) · [55 个模板 / All profiles](#all-profiles) · [API](#api) · [升级指南 / Migration](#migration) · [PyPI](https://pypi.org/project/tls-profile/)
 
-[PyPI](https://pypi.org/project/tls-profile/) · [GitHub](https://github.com/CHNwangyu/tls-profile)
+为 Python Requests 的 HTTPS 请求选择 TLS 和 HTTP/2 模板，保留现有的 `requests.get()`、`post()` 和 `Session` 调用。
 
-**0.2.9 adds native macOS Intel and Apple Silicon wheels for regular CPython 3.10–3.15. Both architectures were tested on macOS 15.8.2; binaries target macOS 11.0+, whose runtime has not been tested. Windows x86_64 and Linux x86_64 have been tested on CPython 3.10–3.15. Linux aarch64 has passed the interpreter/fingerprint matrix under QEMU; physical ARM hardware acceptance remains outstanding. Linux wheels require glibc 2.28+.**
+Choose TLS and HTTP/2 profiles for HTTPS requests without rewriting your Python Requests calls.
 
-**0.2.9 新增 macOS Intel 与 Apple Silicon 原生 wheel，支持常规 CPython 3.10–3.15。两种架构均在 macOS 15.8.2 实测，二进制兼容目标为 macOS 11.0+，尚未在 11.0 系统实测。Windows x86_64、Linux x86_64 已完成 CPython 3.10–3.15 测试；Linux aarch64 的解释器及指纹矩阵已在 QEMU 下通过，仍待 ARM 真机验收。Linux wheel 要求 glibc 2.28+。**
-
-Documentation for **0.2.9** / 本文对应 **0.2.9**。Windows, Linux and macOS share the same public API and 52 profile names / Windows、Linux 与 macOS 使用相同公开 API 和 52 个 profile 名称。
-
-## English
-
-`tls-profile` provides TLS ClientHello and HTTP/2 transport profiles for Python Requests. You can enable a process-wide Requests transport patch or use independent sessions with different profiles in one process. It bundles private native TLS extensions while using your installed Requests and urllib3 packages. Standard `ssl` and `_ssl` keep their normal behavior.
-
-### Install and supported platforms
-
-```bash
-python -m pip install --upgrade tls-profile
-python -m pip install --upgrade "tls-profile[socks]"
-```
-
-The second command adds optional SOCKS proxy support. HTTP/2 is a default dependency.
-
-Install this release explicitly with `python -m pip install --upgrade "tls-profile==0.2.9"`. pip selects the wheel for your platform and architecture.
-
-| Platform | Interpreter |
-| --- | --- |
-| macOS 11.0+ x86_64 (Intel) | Regular CPython 3.10–3.15 |
-| macOS 11.0+ arm64 (Apple Silicon) | Regular CPython 3.10–3.15 |
-| Windows x86_64 | Regular CPython 3.10–3.15 |
-| Linux x86_64, glibc 2.28+ | Regular CPython 3.10–3.15 |
-| Linux aarch64, glibc 2.28+ (QEMU tested; physical hardware pending) | Regular CPython 3.10–3.15 |
-
-Dependencies: `requests>=2.31,<2.35`, `urllib3>=2.7,<2.9`, `h2>=4,<5`. Each platform wheel contains native extensions for all six supported Python versions. PyPy, free-threaded CPython, Windows ARM64, 32-bit systems, musl/Alpine have no supported native wheel in this release. macOS was tested on 15.8.2 on both architectures; 11.0 is the binary deployment target, not a tested runtime. pip selects the architecture of your Python interpreter (including x86_64 Python under Rosetta). Safari/iOS profiles describe client fingerprints; iOS hosts are not supported.
-
-### 1. Keep existing Requests calls
-
-Imports may occur before `enable()`; importing `ssl`, `urllib3`, or `requests` first is supported. Call `enable()` before the requests that should use the selected profile.
-
-```python
-import requests
-import tls_profile
-
-tls_profile.enable("chrome136")
-try:
-    with requests.Session() as session:
-        response = session.get("https://tls.peet.ws/api/all", timeout=20)
-        response.raise_for_status()
-        data = response.json()
-        print("JA4:", data["tls"]["ja4"])
-        print("H2:", data.get("http2", {}).get("akamai_fingerprint"))
-finally:
-    tls_profile.disable()
-```
-
-`requests.get()`, `requests.post()` and ordinary `requests.Session()` calls use the patch. Existing standard Requests sessions are upgraded when their HTTPS requests are sent. Application headers, User-Agent, cookies, authentication and request construction stay under application control. HTTP requests continue through the normal Requests transport.
-
-The global patch has one active profile. To switch it, finish requests, consume or close responses, close sessions, call `disable()`, then `enable()` again. Do not switch the global profile between concurrent tasks. Use independent sessions for multiple profiles.
-
-### 2. Independent sessions and multiple profiles
-
-```python
-import tls_profile
-
-with tls_profile.Session("chrome136") as chrome, tls_profile.Session("firefox135") as firefox:
-    for name, session in [("chrome136", chrome), ("firefox135", firefox)]:
-        response = session.get("https://tls.peet.ws/api/all", timeout=20)
-        response.raise_for_status()
-        print(name, response.json()["tls"]["ja4"])
-```
-
-Each session has its own adapter, connection pools and TLS context. Use this mode without the global `enable()` patch: an active global patch takes precedence over an adapter's profile. For process pools, create and close an independent session inside each job because workers can be reused for different profiles. Use the usual `if __name__ == "__main__":` guard when starting processes on Windows.
-
-### 3. Mount an adapter on a Requests session
-
-```python
-import requests
-import tls_profile
-
-with requests.Session() as session:
-    session.mount("https://", tls_profile.Adapter("chrome136"))
-    response = session.get("https://tls.peet.ws/api/all", timeout=20)
-    response.raise_for_status()
-    print(response.json()["tls"]["ja4"])
-```
-
-### 4. Read recommended headers or explicitly opt in
-
-Header helpers are recommendations for the caller. They do not change any session or request. `recommended_headers()` omits User-Agent by default; pass `include_user_agent=True` to include its hint when available. Every profile has explicit guidance: 24 browser navigation presets, 9 HTTP client examples and 19 minimal HTTP examples. UA hints are available for 32 profiles; the remaining 20 require an application UA because a TLS template alone does not identify an HTTP client. Use `header_hint_info(profile)` to inspect sources and limitations. See [header guidance for all 52 profiles](https://github.com/CHNwangyu/tls-profile/blob/main/docs/HEADERS.md).
-
-```python
-import tls_profile
-
-print(tls_profile.header_hint_info("chrome136"))
-print(tls_profile.user_agent_hint("chrome136"))
-print(tls_profile.recommended_headers("chrome136"))
-print(tls_profile.recommended_headers("chrome136", include_user_agent=True))
-```
-
-By default, `Session(profile)` retains ordinary Requests default headers and `enable()` preserves application headers. Explicitly use `browser_headers=True` to initialize a session with the profile's recommended headers and UA hint. Request-level headers override session defaults.
-
-```python
-import tls_profile
-
-with tls_profile.Session("chrome136", browser_headers=True) as session:
-    response = session.get(
-        "https://tls.peet.ws/api/all",
-        headers={"User-Agent": "my-service/1.0", "X-Request-ID": "demo"},
-        timeout=20,
-    )
-    response.raise_for_status()
-    print(response.status_code)
-```
-
-Use `Session("chrome136", user_agent="my-service/1.0")` to set only the UA, or `user_agent="profile"` to select the hint. Recommended `Accept-Encoding` values follow the decoders installed in your environment; optional Brotli/Zstandard decoders can change this hint. Select headers appropriate to your API or navigation request.
-
-### 5. Proxies and ordinary Requests options
-
-```python
-import tls_profile
-
-with tls_profile.Session("chrome136") as session:
-    response = session.get(
-        "https://tls.peet.ws/api/all",
-        proxies={"https": "socks5h://127.0.0.1:1080"},
-        timeout=(10, 30),
-    )
-    response.raise_for_status()
-    print(response.json()["tls"]["ja4"])
-```
-
-The proxy must be running; install the `socks` extra for SOCKS. HTTP proxies use the usual Requests `proxies` argument with an `http://host:port` URL. Ordinary options such as `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `allow_redirects` and `stream` remain on the Requests request. Close streamed responses after use. A profile with H2 negotiates HTTP/2 when the server supports it and otherwise uses HTTP/1.1. Handle `requests.exceptions.RequestException` as usual; an incomplete H2 response body is reported as `ChunkedEncodingError`.
-
-### 6. Query fingerprints and patch state
-
-```python
-import tls_profile
-
-profiles = tls_profile.available_profiles()  # dict: public name -> runtime engine
-print(len(profiles))  # 52
-for name, engine in sorted(profiles.items()):
-    print(name, engine)
-
-print(tls_profile.expected_ja4("chrome136"))
-print(tls_profile.expected_h2("chrome136"))       # raw Akamai H2 fingerprint
-print(tls_profile.expected_h2_hash("chrome136"))  # MD5 of the raw H2 string
-print(tls_profile.active_profile())              # global patch profile, or None
-print(tls_profile.diagnostics())                 # versions, paths, patched state
-```
-
-`expected_h2()` and `expected_h2_hash()` return `None` for profiles without H2. `diagnostics()["patched"]` describes the global Requests patch; it stays `False` when using only independent sessions. Expected values are bundled baselines; actual TLS/H2 observations depend on server negotiation and the request path.
-
-### API and transport options
-
-| API / option | Behavior |
-| --- | --- |
-| `enable(profile, ...)` / `install(profile, ...)` | Enable the global Requests patch; `install` is an alias. Returns the normalized profile name. |
-| `disable()` | Remove the global patch. Finish and close active work before switching profiles. |
-| `Session(profile, ...)` | Independent Requests-compatible session with the selected HTTPS transport. |
-| `Adapter(profile, ...)` | Mount on `https://` for an existing session. |
-| `browser_headers=False` | Session option; recommended browser headers are opt-in. |
-| `user_agent=None` | Session option; a string overrides UA, `"profile"` selects the hint. |
-| `pool_connections`, `pool_maxsize`, `pool_block`, `max_retries` | Session/Adapter pool and Requests retry settings. |
-| `tls_error_retry=True` | Transport TLS retry option on enable/Session/Adapter. Retries keep the selected profile. |
-| `legacy_server_connect=False` | Optional compatibility for legacy TLS servers; enable only when needed. |
-| `allow_unsafe_legacy_renegotiation=False` | Optional legacy renegotiation compatibility; enable only when required by the target server. |
-| `available_profiles()` | Return the public-name-to-engine mapping. |
-| `header_hint_info(profile)` | Return source URLs, snapshot hashes, example category and limitations / 返回来源、快照哈希、示例类型与限制。 |
-| `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | Return hints without applying them. |
-| `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | Return bundled expected fingerprint values. |
-| `active_profile()` / `diagnostics()` / `runtime_info()` | Inspect global patch state and runtime; `runtime_info()` exposes the same diagnostic data. |
-| `fallback_used(response)` / `fallback_reason(response)` | Compatibility helpers returning `False` / `None` in 0.2.9; they do not measure fingerprint fidelity. |
-
-### Version notes and known limits
-
-**0.2.9** adds native macOS Intel/Apple Silicon support, six CPython ABI bridges per wheel, and Darwin native-library loading. All 52 profiles and recommended headers are shared across five wheels; Windows/Linux native binaries and functional transport/header code remain unchanged from 0.2.8. macOS checks cover all six ABI imports, 56 transport tests and all 52 live HTTPS fingerprints/headers on Python 3.15, plus Python 3.10 smoke tests.
-
-**0.2.8** fills all-profile header guidance, adds `header_hint_info()` provenance, corrects version-dependent compression/Accept/Fetch metadata and Safari 26 iOS UA, and preserves the opt-in behavior. TLS templates, transport and native binaries are unchanged from 0.2.7.
-
-**0.2.7** added regular CPython 3.15 native bridges on Windows and Linux, rebuilds Linux native libraries against glibc 2.28, and adds an aarch64 wheel. All three wheels contain cp310–cp315 bridges. Windows and Linux x86_64 have passed installed-wheel tests; Linux ARM64 has passed the interpreter/fingerprint matrix under QEMU user emulation and still needs an ARM cloud-instance acceptance test. The 52 profile templates and application header behavior are unchanged.
-
-**0.2.6.post1** is a documentation-only post-release: bilingual usage, the complete profile catalogue and project links. Functional modules, profile data and native libraries are byte-identical to 0.2.6; only the version constant, package metadata and documentation change.
-
-0.2.6 consolidates the accepted 0.2.5 candidates and corrects old Chromium recommended `priority` and `sec-ch-ua` brands/order. It includes Requests exception compatibility, CA-directory validation and H2 response, GOAWAY and push handling fixes from those candidates.
-
-ECH GREASE extension 65037 is not emitted for the Chrome/Firefox/Tor templates where it is still missing. Safari macOS H2 SETTINGS `8:1` awaits validation against a real-device capture. `360_7_5` is a legacy template and may not negotiate with modern servers. Profiles are templates with shared engines in some cases; a public name is not a guarantee of a distinct fingerprint or complete fidelity to a current browser. A successful HTTP response alone does not validate the observed fingerprint.
-
-This README targets the current scoped transport. Older documentation using `auto()`, `auto_headers`, `disable_h2`, a custom `alpn` argument to `enable()`, or `expected_h2_fingerprint()` describes APIs that are not exported by 0.2.9.
+> **[PyPI 0.2.9](https://pypi.org/project/tls-profile/0.2.9/) · [0.2.9 文档 / Stable docs](https://github.com/CHNwangyu/tls-profile/blob/b28b0b6cbe8aeee0eb0f9bbbc7a0d8e63b69e7fd/README.md)**
+>
+> 标有 **0.3.0** 的示例需要下一版，PyPI 暂未提供。
+>
+> Examples marked **0.3.0** require the upcoming release, which is not yet on PyPI.
 
 ## 中文
 
-`tls-profile` 为 Python Requests 提供 TLS ClientHello 和 HTTP/2 传输指纹。可以给现有 Requests 调用启用全局传输补丁，也可以在同一进程中用独立 Session 使用不同指纹。包内附带私有原生 TLS 扩展，继续使用环境中正常安装的 Requests 和 urllib3；标准 `ssl`、`_ssl` 保持原有行为。
+[支持版本](#zh-support) · [安装](#zh-install) · [首次调用](#zh-quick) · [推荐请求头](#zh-headers) · [自定义配置](#zh-config) · [更多用法](#zh-more)
 
-### 安装与支持环境
+<a id="zh-support"></a>
+
+### 1. 支持版本
+
+| 环境 | 0.2.9 · PyPI | 0.3.0 · 预览 |
+| --- | --- | --- |
+| 常规 64 位 CPython | 建议 3.10–3.14；3.15 见下文 | 3.10–3.14、3.15.0–3.15.3 |
+| Windows | x86_64 | x86_64 |
+| Linux | x86_64、aarch64，glibc ≥ 2.28 | x86_64、aarch64，glibc ≥ 2.17 |
+| macOS | Intel、Apple Silicon，部署目标 11.0 | Intel、Apple Silicon，部署目标 11.0 |
+| Requests | `>=2.31,<2.35` | `>=2.30,<2.35` |
+| urllib3 | `>=2.7,<2.9` | `>=2.0.2,<2.9` |
+| h2 | `>=4,<5` | `>=4,<5` |
+| 内置模板 | 52 个 | [55 个](#all-profiles) |
+
+**Python 3.15 用户**：0.2.9 的元数据允许 3.15，但原生模块需要匹配补丁版本。0.3.0 的五个安装包各自包含 3.15.0、.1、.2、.3 四个扩展，3.15.4 及以上需等待新包。
+
+CentOS 7、Ubuntu 18.04 使用 0.3.0 时，需要自备支持 SSL 的 Python 和 pip 20.3+。不支持 PyPy、自由线程 CPython、32 位、Windows ARM64 或 Alpine/musl。iOS 是模板名称，不是可安装平台。
+
+<a id="zh-install"></a>
+
+### 2. 安装
 
 ```bash
 python -m pip install --upgrade tls-profile
-python -m pip install --upgrade "tls-profile[socks]"
+python -m pip show tls-profile
 ```
 
-第二条命令增加可选的 SOCKS 代理支持，HTTP/2 为默认依赖。
+第一条安装 PyPI 上与你的环境兼容的版本，第二条查看实际版本。HTTP/2 已包含；如果要使用 SOCKS，把第一条换成 `python -m pip install -U "tls-profile[socks]"`。
 
-指定本版安装：`python -m pip install --upgrade "tls-profile==0.2.9"`。pip 会按系统和架构选择对应 wheel。
+<a id="zh-quick"></a>
 
-Linux glibc 2.28+ 扩大了 Rocky/Alma/RHEL 8、Ubuntu 20.04、Debian 11 等系统的兼容范围；仍需安装受支持的 CPython。CentOS 7、Amazon Linux 2 和 Alpine 不在本版支持范围。实际验收环境为 manylinux glibc 2.28 与较新 Ubuntu，并未逐个发行版验收。
+### 3. 最简单的一次调用
 
-| 平台 | 解释器 |
-| --- | --- |
-| macOS 11.0+ x86_64（Intel） | 常规 CPython 3.10–3.15 |
-| macOS 11.0+ arm64（Apple Silicon） | 常规 CPython 3.10–3.15 |
-| Windows x86_64 | 常规 CPython 3.10–3.15 |
-| Linux x86_64，glibc 2.28+ | 常规 CPython 3.10–3.15 |
-| Linux aarch64，glibc 2.28+（QEMU 已测，待真机验收） | 常规 CPython 3.10–3.15 |
-
-依赖范围为 `requests>=2.31,<2.35`、`urllib3>=2.7,<2.9`、`h2>=4,<5`。每个平台 wheel 包含这六个 Python 版本的原生扩展。本版没有支持 PyPy、free-threaded CPython、Windows ARM64、32 位系统、musl/Alpine的原生 wheel。macOS 两种架构的实际测试系统为 15.8.2；11.0 为二进制部署目标，尚未运行验收。pip 根据 Python 解释器架构选择包，包括 Rosetta 下的 x86_64 Python。Safari/iOS profile 描述客户端指纹，不表示支持 iOS 主机。
-
-### 1. 保留现有 Requests 调用
-
-允许先导入 `ssl`、`urllib3` 或 `requests`，在需要使用指定指纹的请求之前调用 `enable()` 即可。
+在第一次 HTTPS 请求前调用 `enable()`。可以先导入 Requests，原有请求写法不变。
 
 ```python
 import requests
-import tls_profile
+import tls_profile as tp
 
-tls_profile.enable("chrome136")
+tp.enable("chrome136")
 try:
-    with requests.Session() as session:
-        response = session.get("https://tls.peet.ws/api/all", timeout=20)
-        response.raise_for_status()
-        data = response.json()
-        print("JA4:", data["tls"]["ja4"])
-        print("H2:", data.get("http2", {}).get("akamai_fingerprint"))
+    response = requests.get("https://example.com/", timeout=10)
+    print(response.status_code)
 finally:
-    tls_profile.disable()
+    tp.disable()
 ```
 
-普通 `requests.get()`、`requests.post()` 和 `requests.Session()` 请求都可以使用补丁，已有的标准 Requests Session 在发送 HTTPS 请求时升级传输层。请求头、User-Agent、Cookie、认证和业务构造请求的逻辑仍由业务控制，普通 HTTP 请求沿用 Requests 传输层。
+应用启动时启用一次即可，退出时用 `disable()` 恢复。普通 HTTP 仍走 Requests 原来的传输方式，标准库 `ssl` 不受影响。全局补丁同一时间只使用一个模板；并发使用多个模板请选[独立会话](#zh-more)。
 
-全局补丁同一时间只有一个活动 profile。切换时先完成请求，读完或关闭响应并关闭 Session，再 `disable()`、`enable()`。不要在并发任务之间竞争切换全局 profile；需要多个指纹时使用独立 Session。
+<a id="zh-headers"></a>
 
-### 2. 独立 Session 与同进程多指纹
+### 4. 推荐请求头与 User-Agent
 
-```python
-import tls_profile
-
-with tls_profile.Session("chrome136") as chrome, tls_profile.Session("firefox135") as firefox:
-    for name, session in [("chrome136", chrome), ("firefox135", firefox)]:
-        response = session.get("https://tls.peet.ws/api/all", timeout=20)
-        response.raise_for_status()
-        print(name, response.json()["tls"]["ja4"])
-```
-
-不同 Session 使用独立 Adapter、连接池和 TLS context。该模式不要叠加全局 `enable()`，已启用的全局补丁会接管 Adapter 的 profile。进程池 worker 可能复用，应在每个任务内部创建并关闭独立 Session，避免任务之间残留 profile。Windows 启动多进程时按标准用法加上 `if __name__ == "__main__":`。
-
-### 3. 向现有 Requests Session 挂载 Adapter
+`enable()` 不会替你设置请求头。`recommended_headers()` 返回一份新字典；只想查看 UA 就读 `headers.get("User-Agent")`，需要应用时再传 `headers=`。下面的写法两版通用。
 
 ```python
 import requests
-import tls_profile
+import tls_profile as tp
+
+name = "chrome136"
+headers = tp.recommended_headers(name, include_user_agent=True)
+print(headers.get("User-Agent"))
+
+tp.enable(name)
+try:
+    response = requests.get("https://example.com/", headers=headers, timeout=10)
+    print(response.status_code)
+finally:
+    tp.disable()
+```
+
+**0.3.0：按平台、语言和场景选择请求头。** 0.2.9 默认不含 UA；0.3.0 有推荐 UA 时默认包含。新版本可先查支持的平台，再把返回值设为整个会话的默认头。单次请求的同名字段优先。
+
+```python
+import tls_profile as tp
+
+name = "chrome136"
+print(tp.profile_info(name)["platforms"])
+headers = tp.recommended_headers(
+    name,
+    platform="linux",
+    request_kind="api",
+    accept_language="zh-CN,zh;q=0.9",
+)
+with tp.Session(name) as session:
+    session.headers.update(headers)
+    print(session.get("https://example.com/", timeout=10).status_code)
+```
+
+| 需要什么 | `recommended_headers()` 参数（0.3.0） |
+| --- | --- |
+| 选择 UA 平台 | `platform="linux"` 等，以 `profile_info(name)["platforms"]` 为准。只改变 HTTP 请求头，不改变 TLS 模板。 |
+| 接口请求或页面导航 | `request_kind="api"` 使用 `Accept: */*`，省略导航字段；浏览器页面用 `"navigation"`。 |
+| 设置语言 | `accept_language="zh-CN,zh;q=0.9"` |
+| 保留业务 UA | `include_user_agent=False` 省略建议 UA；也可用 `user_agent="my-service/1"` 显式指定。 |
+| 省略 Chromium 客户端提示 | `include_client_hints=False` |
+
+55 个模板都有[推荐头示例](docs/header_examples.json)。其中 39 个提供共 85 种模板与平台的 UA 组合，其余 16 个没有固定 UA。Cookie、鉴权、Origin 等由应用决定。详见[请求头来源与适用范围](docs/HEADERS.md)。
+
+<a id="zh-config"></a>
+
+### 5. 自定义配置（0.3.0）
+
+只用一个入口 `tp.enable(config)`。`base` 是唯一必填项，填[固定模板名](#all-profiles)。例如，想保留 Chrome 136 的 TLS 设置、只使用 HTTP/1.1，可以缩小 ALPN 范围：
+
+```python
+import requests
+import tls_profile as tp
+
+config = {
+    "base": "chrome136",
+    "tls_min": "1.2",
+    "tls_max": "1.3",
+    "alpn": ["http/1.1"],
+}
+tp.enable(config)
+try:
+    print(tp.diagnostics()["custom_config"])
+    print(requests.get("https://example.com/", timeout=10).status_code)
+finally:
+    tp.disable()
+```
+
+从文件加载时，用 `json.load(f)` 读取 UTF-8 JSON，传入解析后的字典。也可以直接从安装包取一份完整模板：
+
+```python
+import json
+from importlib.resources import files
+import tls_profile as tp
+
+catalog = json.loads(files(tp).joinpath("TLS_TEMPLATES.json").read_text(encoding="utf-8"))
+config = catalog["chrome136"]
+tp.enable(config)
+try:
+    print(tp.diagnostics()["active_profile"])
+finally:
+    tp.disable()
+```
+
+| 可配置项 | 常用字段 |
+| --- | --- |
+| TLS 版本与协议 | `tls_min`、`tls_max`、`alpn` 只能在基础模板范围内收窄。 |
+| 算法与顺序 | `cipher_suites`、`supported_groups`、`key_share_groups`、`signature_algorithms` |
+| 扩展 | `extension_order`、`permute_extensions`、`padding_bytes`、`certificate_compression` |
+| HTTP/2 | 支持 h2 的模板可设置 `http2.settings`、`window_increment`、`header_order`、`initial_stream_id` 等子字段。 |
+
+省略的字段继承基础模板，`http2` 逐项合并，数组整体替换。未知字段或不兼容的组合会抛出 `ValueError`。`custom_config` 只显示配置的基础名称、TLS 范围及 ALPN；实际协商结果取决于连接。
+
+[字段说明](docs/TLS_TEMPLATE.md) · [完整 chrome136](docs/chrome136.json) · [自定义 JSON 示例](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [全部模板 JSON](docs/TLS_TEMPLATES.json)
+
+<a id="zh-more"></a>
+
+### 6. 更多用法
+
+**独立会话。** 不调用全局 `enable()`，每个会话使用独立的连接池和模板。
+
+```python
+import tls_profile as tp
+
+with tp.Session("chrome136") as chrome, tp.Session("firefox135") as firefox:
+    for session in (chrome, firefox):
+        print(session.get("https://example.com/", timeout=10).status_code)
+```
+
+**复用 Requests 会话。** 已有 `requests.Session` 时，把适配器挂到 HTTPS 前缀：
+
+```python
+import requests
+import tls_profile as tp
 
 with requests.Session() as session:
-    session.mount("https://", tls_profile.Adapter("chrome136"))
-    response = session.get("https://tls.peet.ws/api/all", timeout=20)
-    response.raise_for_status()
-    print(response.json()["tls"]["ja4"])
+    session.mount("https://", tp.Adapter("chrome136"))
+    print(session.get("https://example.com/", timeout=10).status_code)
 ```
 
-### 4. 查询推荐头，或显式选择应用
-
-推荐头只告诉调用方该指纹建议使用哪些头；查询函数不会修改 Session 或请求。`recommended_headers()` 默认不包含 User-Agent，传入 `include_user_agent=True` 时加入可用的 UA 提示，52 个模板均有明确建议：24 个浏览器导航预设、9 个 HTTP 客户端示例、19 个最小 HTTP 示例。其中 32 个有 UA 提示；其余 20 个需要业务指定 UA，TLS 模板本身无法确定 HTTP 身份。使用 `header_hint_info(profile)` 查看来源与限制，详见[全部推荐头说明](https://github.com/CHNwangyu/tls-profile/blob/main/docs/HEADERS.md)。
+**每次启用时随机选择（0.3.0）。** `enable("random")` 返回实际选中的名称。一次启用期间，所有请求沿用该模板。随机池包含 20 个浏览器模板，选择时会跳过上次启用的 JA4 参考值。
 
 ```python
-import tls_profile
+import tls_profile as tp
 
-print(tls_profile.header_hint_info("chrome136"))
-print(tls_profile.user_agent_hint("chrome136"))
-print(tls_profile.recommended_headers("chrome136"))
-print(tls_profile.recommended_headers("chrome136", include_user_agent=True))
+name = tp.enable("random")
+try:
+    print(name, tp.profile_info(name)["ja4"])
+finally:
+    tp.disable()
 ```
 
-`Session(profile)` 默认保留 Requests 普通默认头，`enable()` 保留业务请求头。只有显式指定 `browser_headers=True`，才用推荐头和 UA 提示初始化 Session；单次请求传入的头优先于 Session 默认值。
+**查看本地模板与全局状态（0.3.0）。** 独立会话不会让 `patched` 变为 `True`。模板参考值与真实连接的测量值可能不同。
 
 ```python
-import tls_profile
+import tls_profile as tp
 
-with tls_profile.Session("chrome136", browser_headers=True) as session:
-    response = session.get(
-        "https://tls.peet.ws/api/all",
-        headers={"User-Agent": "my-service/1.0", "X-Request-ID": "demo"},
-        timeout=20,
-    )
-    response.raise_for_status()
+print(len(tp.available_profiles()))
+info = tp.profile_info("chrome136")
+print(info["ja3"], info["ja4"], info["h2"], info["h2_hash"])
+state = tp.diagnostics()
+print(state["patched"], state["active_profile"])
+```
+
+`params`、`json`、`data`、`cookies`、`auth`、`verify`、`cert`、`timeout`、`stream` 和 `proxies` 仍传给 Requests。使用 SOCKS 时可传 `proxies={"https": "socks5h://127.0.0.1:1080"}`，需先启动代理并安装 SOCKS 依赖。切换全局模板前先完成请求、关闭流式响应和会话，再调用 `disable()`。
+
+[8 个公开入口与传输选项](#api) · [从 0.2.9 升级](#migration) · [全部指纹](#all-profiles)
+
+## English
+
+[Supported versions](#en-support) · [Install](#en-install) · [First request](#en-quick) · [Recommended headers](#en-headers) · [Custom profiles](#en-config) · [More examples](#en-more)
+
+<a id="en-support"></a>
+
+### 1. Supported versions
+
+| Environment | 0.2.9 · PyPI | 0.3.0 · Preview |
+| --- | --- | --- |
+| Regular 64-bit CPython | 3.10–3.14 recommended; see 3.15 below | 3.10–3.14 and 3.15.0–3.15.3 |
+| Windows | x86_64 | x86_64 |
+| Linux | x86_64 and aarch64, glibc ≥ 2.28 | x86_64 and aarch64, glibc ≥ 2.17 |
+| macOS | Intel and Apple Silicon, target 11.0 | Intel and Apple Silicon, target 11.0 |
+| Requests | `>=2.31,<2.35` | `>=2.30,<2.35` |
+| urllib3 | `>=2.7,<2.9` | `>=2.0.2,<2.9` |
+| h2 | `>=4,<5` | `>=4,<5` |
+| Built-in profiles | 52 | [55](#all-profiles) |
+
+**Python 3.15:** The 0.2.9 metadata allows 3.15, but the native extension must match the interpreter's patch version. Each of the five 0.3.0 wheels ships separate extensions for 3.15.0 through 3.15.3. Later patch versions require a new wheel.
+
+On CentOS 7 and Ubuntu 18.04, 0.3.0 requires a supported Python with working SSL and pip 20.3+. PyPy, free-threaded CPython, 32-bit systems, Windows ARM64 and Alpine/musl are unsupported. iOS profiles describe clients; the package does not run on iOS.
+
+<a id="en-install"></a>
+
+### 2. Install
+
+```bash
+python -m pip install --upgrade tls-profile
+python -m pip show tls-profile
+```
+
+The first command installs the latest compatible version on PyPI. The second shows the installed version. HTTP/2 is included. For SOCKS proxies, use `python -m pip install -U "tls-profile[socks]"` instead of the first command.
+
+<a id="en-quick"></a>
+
+### 3. Make one request
+
+Call `enable()` before the first HTTPS request. You can import Requests first and keep your existing calls.
+
+```python
+import requests
+import tls_profile as tp
+
+tp.enable("chrome136")
+try:
+    response = requests.get("https://example.com/", timeout=10)
     print(response.status_code)
+finally:
+    tp.disable()
 ```
 
-只设置 UA 可以使用 `Session("chrome136", user_agent="my-service/1.0")`，`user_agent="profile"` 则选择提示值。推荐的 `Accept-Encoding` 会按当前环境安装的解码器过滤，安装可选的 Brotli/Zstandard 解码器后提示值可能变化。调用方应根据 API 请求或浏览器导航场景选择合适的头。
+In an application, enable the patch once at startup and call `disable()` at shutdown. Plain HTTP uses the usual Requests transport. Python's standard `ssl` module is unaffected. The global patch uses one profile at a time. For concurrent profiles, use [independent sessions](#en-more).
 
-### 5. 代理与 Requests 常用参数
+<a id="en-headers"></a>
+
+### 4. Recommended headers and User-Agent
+
+`enable()` leaves headers to your application. `recommended_headers()` returns a new dictionary. Read `headers.get("User-Agent")` for the UA alone, or pass `headers=` to apply the suggestions. This example works with both versions.
 
 ```python
-import tls_profile
+import requests
+import tls_profile as tp
 
-with tls_profile.Session("chrome136") as session:
-    response = session.get(
-        "https://tls.peet.ws/api/all",
-        proxies={"https": "socks5h://127.0.0.1:1080"},
-        timeout=(10, 30),
-    )
-    response.raise_for_status()
-    print(response.json()["tls"]["ja4"])
+name = "chrome136"
+headers = tp.recommended_headers(name, include_user_agent=True)
+print(headers.get("User-Agent"))
+
+tp.enable(name)
+try:
+    response = requests.get("https://example.com/", headers=headers, timeout=10)
+    print(response.status_code)
+finally:
+    tp.disable()
 ```
 
-代理需自行启动，SOCKS 需安装 `socks` extra。HTTP 代理使用 Requests 标准 `proxies` 参数，地址为 `http://host:port`。`params`、`json`、`data`、`cookies`、`auth`、`verify`、`cert`、`allow_redirects`、`stream` 等沿用 Requests 用法；流式响应使用完需关闭。声明 H2 的 profile 在服务器支持时协商 HTTP/2，否则使用 HTTP/1.1。异常按标准 `requests.exceptions.RequestException` 处理，H2 响应正文不完整时为 `ChunkedEncodingError`。
-
-### 6. 查询指纹与补丁状态
+**0.3.0: choose the platform, language and request type.** Version 0.2.9 omits the UA by default. Version 0.3.0 includes it when available. Look up the supported platforms first, then set session defaults. Request headers override session headers with the same name.
 
 ```python
-import tls_profile
+import tls_profile as tp
 
-profiles = tls_profile.available_profiles()  # 字典：公开名称 -> runtime engine
-print(len(profiles))  # 52
-for name, engine in sorted(profiles.items()):
-    print(name, engine)
-
-print(tls_profile.expected_ja4("chrome136"))
-print(tls_profile.expected_h2("chrome136"))       # 原始 Akamai H2 指纹字符串
-print(tls_profile.expected_h2_hash("chrome136"))  # 上述字符串的 MD5
-print(tls_profile.active_profile())              # 全局补丁 profile 或 None
-print(tls_profile.diagnostics())                 # 版本、路径、patched 状态
+name = "chrome136"
+print(tp.profile_info(name)["platforms"])
+headers = tp.recommended_headers(
+    name,
+    platform="linux",
+    request_kind="api",
+    accept_language="zh-CN,zh;q=0.9",
+)
+with tp.Session(name) as session:
+    session.headers.update(headers)
+    print(session.get("https://example.com/", timeout=10).status_code)
 ```
 
-没有 H2 的 profile，`expected_h2()`、`expected_h2_hash()` 返回 `None`。`diagnostics()["patched"]` 只表示全局 Requests 补丁是否启用，仅用独立 Session 时仍为 `False`。预期值是包内基线，实际观测结果受服务端协商和请求路径影响。
-
-### 主要 API 与传输选项
-
-| API / 参数 | 含义 |
+| Goal | `recommended_headers()` options in 0.3.0 |
 | --- | --- |
-| `enable(profile, ...)` / `install(profile, ...)` | 启用全局 Requests 补丁，`install` 是别名，返回规范化的 profile 名称。 |
-| `disable()` | 移除全局补丁，切换前需先完成并关闭活动请求。 |
-| `Session(profile, ...)` | 使用指定 HTTPS 传输层的独立 Session，保留 Requests 用法。 |
-| `Adapter(profile, ...)` | 挂载到已有 Session 的 `https://`。 |
-| `browser_headers=False` | Session 参数，显式开启才应用推荐头。 |
-| `user_agent=None` | Session 参数，字符串指定 UA，`"profile"` 选择提示值。 |
-| `pool_connections`、`pool_maxsize`、`pool_block`、`max_retries` | Session/Adapter 的连接池和 Requests 重试配置。 |
-| `tls_error_retry=True` | enable/Session/Adapter 的 TLS 重试选项，保持所选 profile。 |
-| `legacy_server_connect=False` | 可选的旧式 TLS 服务端兼容开关，仅在需要时启用。 |
-| `allow_unsafe_legacy_renegotiation=False` | 可选的旧式重协商兼容开关，仅在目标服务端要求时启用。 |
-| `available_profiles()` | 查询完整公开名称及 engine 映射。 |
-| `header_hint_info(profile)` | Return source URLs, snapshot hashes, example category and limitations / 返回来源、快照哈希、示例类型与限制。 |
-| `user_agent_hint(profile)` / `recommended_headers(profile, include_user_agent=False)` | 查询 UA 与推荐头，不自动应用。 |
-| `expected_ja4(profile)` / `expected_h2(profile)` / `expected_h2_hash(profile)` | 查询包内预期指纹值。 |
-| `active_profile()` / `diagnostics()` / `runtime_info()` | 查询全局补丁和运行环境，`runtime_info()` 提供同一套诊断信息。 |
-| `fallback_used(response)` / `fallback_reason(response)` | 0.2.9 中兼容返回 `False` / `None`，不能用来判断指纹是否完整匹配。 |
+| Choose a UA platform | Use `platform="linux"` or another entry from `profile_info(name)["platforms"]`. This changes HTTP headers only. |
+| Call an API or load a page | `request_kind="api"` sets `Accept: */*` and omits navigation fields. Use `"navigation"` for a browser page. |
+| Choose a language | `accept_language="zh-CN,zh;q=0.9"` |
+| Keep your UA | Omit the suggestion with `include_user_agent=False`, or set `user_agent="my-service/1"` explicitly. |
+| Omit Chromium client hints | `include_client_hints=False` |
 
-### 版本说明与边界
+All 55 profiles have [header examples](docs/header_examples.json). Of these, 39 provide 85 profile/platform UA combinations. The other 16 have no suggested UA. Your application supplies cookies, authorization and origin information. See [header options and sources](docs/HEADERS.md).
 
-**0.2.9** 新增 macOS Intel/Apple Silicon 原生支持，每个 wheel 包含六个 CPython ABI 模块和 Darwin 私有库加载。五个平台共用全部 52 个指纹和推荐头；Windows/Linux 原生二进制、传输层及请求头功能代码与 0.2.8 一致。macOS 已验证六个 ABI 导入、Python 3.15 的 56 项传输测试及 52 个真实 HTTPS 指纹/请求头，并完成 Python 3.10 冒烟。
+<a id="en-config"></a>
 
-**0.2.8** 补齐全部模板的推荐头说明，新增 `header_hint_info()` 来源查询，修正按版本区分的压缩、Accept、Fetch 元数据与 Safari 26 iOS UA。仍由调用方显式启用；TLS 模板、传输与原生二进制和 0.2.7 相同。
+### 5. Custom configuration (0.3.0)
 
-**0.2.7**新增 Windows/Linux 常规 CPython 3.15 原生模块，Linux 原生库已按 glibc 2.28 重新构建，并新增 aarch64 wheel。三个包均包含 cp310–cp315 模块。Windows、Linux x86_64 已完成安装测试；Linux ARM64 的解释器及指纹矩阵已在 QEMU 用户态模拟下通过，仍需 ARM 云主机验收。52 个指纹模板及业务请求头处理规则保持一致。
+Pass a dictionary to `tp.enable(config)`. Only `base` is required. Choose a [fixed profile name](#all-profiles). To keep the Chrome 136 TLS settings but use only HTTP/1.1, narrow the ALPN list:
 
-**0.2.6.post1** 为文档修订版，补齐中英文用法、全部指纹目录和项目链接。功能模块、profile 数据和原生库与 0.2.6 逐字节一致，仅版本常量、包元数据及文档变化。
+```python
+import requests
+import tls_profile as tp
 
-0.2.6 统一已验收的 0.2.5 候选，修复旧版 Chromium 推荐头的 `priority` 和 `sec-ch-ua` 品牌及顺序，并包含候选版本中 Requests 异常兼容、CA 目录校验、H2 正文、GOAWAY 和服务器推送处理等修复。
+config = {
+    "base": "chrome136",
+    "tls_min": "1.2",
+    "tls_max": "1.3",
+    "alpn": ["http/1.1"],
+}
+tp.enable(config)
+try:
+    print(tp.diagnostics()["custom_config"])
+    print(requests.get("https://example.com/", timeout=10).status_code)
+finally:
+    tp.disable()
+```
 
-Chrome/Firefox/Tor 模板仍有 ECH GREASE（扩展 65037）缺失，Safari macOS 的 H2 SETTINGS `8:1` 尚待真机抓包核对。`360_7_5` 为历史模板，可能无法与现代服务器协商。部分公开名称共享底层 engine；profile 名称不保证指纹彼此不同，也不代表已完整复现对应最新版浏览器。HTTP 请求成功不能单独证明指纹匹配。
+For a local UTF-8 JSON file, pass the dictionary returned by `json.load(f)`. You can also load a complete profile from the installed package:
 
-本文对应当前私有传输实现。旧文档中的 `auto()`、`auto_headers`、`disable_h2`、传给 `enable()` 的自定义 `alpn`、`expected_h2_fingerprint()` 等 API 不由 0.2.9 导出。
+```python
+import json
+from importlib.resources import files
+import tls_profile as tp
+
+catalog = json.loads(files(tp).joinpath("TLS_TEMPLATES.json").read_text(encoding="utf-8"))
+config = catalog["chrome136"]
+tp.enable(config)
+try:
+    print(tp.diagnostics()["active_profile"])
+finally:
+    tp.disable()
+```
+
+| Setting | Common fields |
+| --- | --- |
+| TLS versions and protocols | `tls_min`, `tls_max` and `alpn` can narrow the range of the base profile. |
+| Algorithms and order | `cipher_suites`, `supported_groups`, `key_share_groups`, `signature_algorithms` |
+| Extensions | `extension_order`, `permute_extensions`, `padding_bytes`, `certificate_compression` |
+| HTTP/2 | On h2 profiles, set `settings`, `window_increment`, `header_order` or `initial_stream_id` inside `http2`. |
+
+Omitted fields inherit from the base. Fields inside `http2` merge individually. Arrays replace the entire list. Unknown fields and incompatible combinations raise `ValueError`. `custom_config` reports the configured base, TLS bounds and ALPN list. Negotiated values depend on the connection.
+
+[Field guide](docs/TLS_TEMPLATE.md#english) · [Full chrome136](docs/chrome136.json) · [Custom JSON example](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [All templates](docs/TLS_TEMPLATES.json)
+
+<a id="en-more"></a>
+
+### 6. More examples
+
+**Independent sessions.** Each session has its own connection pools and profile. No global `enable()` call is needed.
+
+```python
+import tls_profile as tp
+
+with tp.Session("chrome136") as chrome, tp.Session("firefox135") as firefox:
+    for session in (chrome, firefox):
+        print(session.get("https://example.com/", timeout=10).status_code)
+```
+
+**Existing Requests session.** Mount the adapter on the HTTPS prefix:
+
+```python
+import requests
+import tls_profile as tp
+
+with requests.Session() as session:
+    session.mount("https://", tp.Adapter("chrome136"))
+    print(session.get("https://example.com/", timeout=10).status_code)
+```
+
+**Random selection per activation (0.3.0).** `enable("random")` returns the selected name. All requests use that profile until the next activation or `disable()`. The pool contains 20 browser profiles and skips the previous activation's JA4 baseline.
+
+```python
+import tls_profile as tp
+
+name = tp.enable("random")
+try:
+    print(name, tp.profile_info(name)["ja4"])
+finally:
+    tp.disable()
+```
+
+**Inspect profiles and patch state (0.3.0).** Independent sessions do not set `patched` to `True`. Profile values are references and can differ from live measurements.
+
+```python
+import tls_profile as tp
+
+print(len(tp.available_profiles()))
+info = tp.profile_info("chrome136")
+print(info["ja3"], info["ja4"], info["h2"], info["h2_hash"])
+state = tp.diagnostics()
+print(state["patched"], state["active_profile"])
+```
+
+Pass `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `timeout`, `stream` and `proxies` to Requests as usual. For example, `proxies={"https": "socks5h://127.0.0.1:1080"}` requires the SOCKS extra and a running proxy. Before switching global profiles, finish requests, close streamed responses and sessions, then call `disable()`.
+
+[8 public entry points and transport options](#api) · [Upgrade from 0.2.9](#migration) · [All profiles](#all-profiles)
+
+<a id="api"></a>
+
+## API · 0.3.0
+
+| 入口 / Entry point | 中文 | English |
+| --- | --- | --- |
+| `tp.enable(profile)` | 全局启用，返回实际基础模板名 | Enable globally and return the selected base name. |
+| `tp.disable()` | 移除全局补丁 | Remove the global patch. |
+| `tp.recommended_headers(profile)` | 生成推荐请求头和可用的 UA | Build a header dictionary with a UA when available. |
+| `tp.Session(profile)` | 创建独立会话 | Create an independent Requests session. |
+| `tp.Adapter(profile)` | 挂载到已有会话 | Mount a transport adapter on an existing session. |
+| `tp.available_profiles()` | 列出模板名与引擎的对应关系 | Map public names to engines. |
+| `tp.profile_info(profile)` | 查询模板参考值与 UA 平台 | Read profile baselines and available UA platforms. |
+| `tp.diagnostics()` | 查询全局补丁状态和依赖版本 | Inspect the global patch and runtime versions. |
+
+只有 `enable` 接受 `"random"` 或配置字典，其他需要模板的入口均传固定名称。`Session` 与 `Adapter` 的连接池选项为 `pool_connections`、`pool_maxsize`、`pool_block` 和 `max_retries`。
+
+Only `enable` accepts `"random"` or a dictionary. Other calls that take a profile require a fixed name. `Session` and `Adapter` accept the pool and retry options listed above.
+
+| 布尔参数 / Boolean keyword | `enable` | `Session` / `Adapter` |
+| --- | --- | --- |
+| `tls_error_retry` | `False` | `True` |
+| `legacy_server_connect` | `False` | `False` |
+| `allow_unsafe_legacy_renegotiation` | `False` | `False` |
+
+这三个参数单独传给方法，不能放入 JSON。请传布尔值；字符串 `"false"` 会触发 `ValueError`。额外重试会回退可定位的正文，跳过一次性流。
+
+Pass these flags as separate Python keywords, outside the JSON template. Use real booleans; `"false"` raises `ValueError`. Extra retries rewind seekable bodies and skip one-shot streams.
+
+<a id="migration"></a>
+
+## 从 0.2.9 升级 / Upgrade from 0.2.9
+
+固定名称的 `enable`、`disable` 和 `Session(profile)` 用法不变。0.3.0 移除 10 个旧名称及 `Session` 的 `browser_headers`、`user_agent` 参数。原先的 `browser_headers=True` 改用 `session.headers.update(tp.recommended_headers(name))`。
+
+Fixed-name `enable`, `disable` and plain `Session(profile)` still work. Version 0.3.0 removes ten old names and the `browser_headers` and `user_agent` session arguments. Replace `browser_headers=True` with `session.headers.update(tp.recommended_headers(name))`.
+
+[完整迁移对照与示例 / All replacements and examples](docs/MIGRATION_0.3.md)
 
 <a id="all-profiles"></a>
 
-## All available profiles / 全部可用指纹（52）
+## 全部 55 个指纹 / All 55 profiles · 0.3.0
 
-These are the exact public names accepted by 0.2.9 on all supported platforms. Pass the public name to `enable()`, `Session()` or `Adapter()`. Names ending in `_auto` are fixed named templates, not automatic browser detection or updates.
+0.3.0 新增 `requests_313`、`httpx_h1`、`httpx_h2`，无需安装 HTTPX。其他 52 个名称也适用于 0.2.9。`_auto` 是固定名称的一部分，不会自动检测浏览器。
 
-以下为 0.2.9 所有支持平台均接受的全部公开名称，传给 `enable()`、`Session()` 或 `Adapter()` 即可。`_auto` 是模板名称的一部分，不会自动检测或更新浏览器。
+Version 0.3.0 adds `requests_313`, `httpx_h1` and `httpx_h2` without requiring HTTPX. The other 52 names also work in 0.2.9. The `_auto` suffix is part of a fixed name and does not detect your browser.
 
 | Family / 类别 | Profiles / 可用名称 |
 | --- | --- |
@@ -385,10 +482,14 @@ These are the exact public names accepted by 0.2.9 on all supported platforms. P
 | Safari / iOS | `ios12_1`, `ios13`, `ios14`, `ios_app13`, `safari16_auto`, `safari180_ios`, `safari18_macos`, `safari26_macos`, `safari_ios26`, `safari_ios_18_0`, `safari_ios_26_0` |
 | Android / OkHttp | `android11_okhttp`, `okhttp4_android_7`, `okhttp4_android_8`, `okhttp4_android_9`, `okhttp4_android_10` |
 | App templates / 应用模板 | `mesh_android2`, `mesh_ios2`, `mms_ios` |
-| Language clients / 语言客户端 | `dotnet8_openssl`, `go_net_http`, `java8_jsse`, `java17_jsse`, `node_h1`, `node_h2`, `python_stock` |
+| Language clients / 语言客户端 | `dotnet8_openssl`, `go_net_http`, `java8_jsse`, `java17_jsse`, `node_h1`, `node_h2`, `python_stock`, `requests_313`, `httpx_h1`, `httpx_h2` |
 | TLS libraries / TLS 库 | `boringssl`, `curl_openssl`, `gnutls`, `mbedtls`, `openssl_1_0_2`, `openssl_1_1_1`, `rustls`, `wolfssl` |
 | Windows Schannel | `windows_curl_schannel`, `windows_dotnet_schannel` |
 
-The complete engine, TLS version, ALPN, expected JA4 and H2 values for every profile are in [PROFILES.md](https://github.com/CHNwangyu/tls-profile/blob/main/docs/PROFILES.md), [profiles.json](https://github.com/CHNwangyu/tls-profile/blob/main/docs/profiles.json) and [profiles.csv](https://github.com/CHNwangyu/tls-profile/blob/main/docs/profiles.csv).
+[指纹参考值 / Fingerprint values](docs/PROFILES.md) · [JSON](docs/profiles.json) · [CSV](docs/profiles.csv) · [完整配置 / Full configurations](docs/TLS_TEMPLATES.json)
 
-每个 profile 对应的 engine、TLS 版本、ALPN、预期 JA4 和 H2 完整值见上述目录。列表从已发布 0.2.6 wheel 的 `PROFILES.txt` 与 `PROFILE_METADATA.json` 提取；`available_profiles()` 是运行时查询入口。
+不同名称可能共享引擎或参考值。JA3 为带域名 SNI 的首次完整握手样本；扩展顺序可变时只代表一次采样。ECH GREASE 不加密 SNI。Safari macOS 的 H2 设置 `8:1` 仍待真机核对，`360_7_5` 可能无法连接现代服务器。
+
+Profiles may share engines or baselines. JA3 represents one initial full handshake with DNS SNI; extension order can vary. ECH GREASE does not encrypt SNI. Safari macOS H2 setting `8:1` still needs device verification. The legacy `360_7_5` profile may fail against modern servers.
+
+[中文](#中文) · [English](#english) · [PyPI](https://pypi.org/project/tls-profile/)

@@ -1,10 +1,10 @@
-# All fingerprints / 全部指纹：tls-profile 0.2.9
+# All fingerprints / 全部指纹：tls-profile 0.3.0
 
-[Usage / 用法](https://github.com/CHNwangyu/tls-profile#english) · [JSON](profiles.json) · [CSV](profiles.csv)
+[用法](../README.md#中文) · [Usage](../README.md#english) · [完整配置 / Templates](TLS_TEMPLATES.json) · [JSON](profiles.json) · [CSV](profiles.csv)
 
-All **52** public names are extracted from the published Windows wheel and checked against the Linux wheel. Values below are the package's expected baselines, not a new capture of every client. Actual negotiated results can depend on the server. A shared engine does not imply an independent browser implementation.
+Use `profile_info(profile)` to read the source baselines for all **55** public names. Values below are the package's expected baselines, not a new capture of every client. Actual negotiated results can depend on the server. A shared engine does not imply an independent browser implementation.
 
-下列 **52** 个公开名称及值来自已发布 wheel 的包内元数据，并与 Linux 包核对。它们是包内预期基线，不是重新抓取每一种真实客户端；实际协商结果受服务端影响。`—` 表示没有该值，ALPN 字段保留模板声明内容；旧版 SPDY 声明不代表本库支持发送 SPDY 请求。
+下列 **55** 个公开名称及值来自源码元数据，使用 `profile_info(profile)` 查询。它们是包内预期基线，不是重新抓取每一种真实客户端；实际协商结果受服务端影响。`—` 表示没有该值，ALPN 字段保留模板声明内容；旧版 SPDY 声明不代表本库支持发送 SPDY 请求。
 
 ## Templates, engines and TLS / 模板、引擎与 TLS
 
@@ -15,23 +15,25 @@ All **52** public names are extracted from the published Windows wheel and check
 | `android11_okhttp` | `android11_okhttp` | 1.2–1.2 | — | `t12d127_d34a8e72043a_036209cd1ead` |
 | `boringssl` | `boringssl` | 1.2–1.3 | — | `t13d1710_5b57614c22b0_78e6aca7449b` |
 | `chrome110` | `chrome110` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_e5627efa2ab1` |
-| `chrome120` | `chrome120` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1515h2_8daaf6152771_f37e75b10bcc` |
-| `chrome136` | `chrome136` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1515h2_8daaf6152771_22334254f9f7` |
-| `chrome150` | `chrome150` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1515h2_8daaf6152771_eac8ad812b09` |
+| `chrome120` | `chrome120` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_02713d6af862` |
+| `chrome136` | `chrome136` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_d8a2da3f94cd` |
+| `chrome150` | `chrome150` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_806a8c22fdea` |
 | `chrome158` | `chrome158` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_447d952d5833` |
 | `curl_openssl` | `curl_openssl` | 1.2–1.3 | `http/1.1` | `t13d3113h1_e8f1e7e78f70_ce5650b735ce` |
 | `dotnet8_openssl` | `dotnet8_openssl` | 1.2–1.3 | — | `t13d3111_e8f1e7e78f70_f6eeaf393d2e` |
-| `edge101` | `chrome110` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_e5627efa2ab1` |
-| `edge157` | `chrome150` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1515h2_8daaf6152771_eac8ad812b09` |
-| `edge99` | `chrome110` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_e5627efa2ab1` |
-| `firefox120_auto` | `firefox120_auto` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1714h2_5b57614c22b0_37205ffde759` |
-| `firefox133` | `firefox133` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1715h2_5b57614c22b0_8fb63dbc839a` |
-| `firefox135` | `firefox135` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1714h2_5b57614c22b0_37205ffde759` |
-| `firefox144` | `firefox144` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1716h2_5b57614c22b0_ddc8930e364f` |
-| `firefox148` | `firefox148` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1916h2_4d8ed5baf28e_ddc8930e364f` |
+| `edge101` | `edge101` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_e5627efa2ab1` |
+| `edge157` | `chrome150` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_806a8c22fdea` |
+| `edge99` | `edge101` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1516h2_8daaf6152771_e5627efa2ab1` |
+| `firefox120_auto` | `firefox120_auto` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1713h2_5b57614c22b0_748f4c70de1c` |
+| `firefox133` | `firefox133` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1716h2_5b57614c22b0_eeeea6562960` |
+| `firefox135` | `firefox135` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1717h2_5b57614c22b0_3cbfd9057e0d` |
+| `firefox144` | `firefox144` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1717h2_5b57614c22b0_3cbfd9057e0d` |
+| `firefox148` | `firefox148` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1917h2_4d8ed5baf28e_3cbfd9057e0d` |
 | `gnutls` | `gnutls` | 1.2–1.3 | — | `t13d7511_479067518aa3_fb8d5ffd48c1` |
 | `go_net_http` | `go_net_http` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1312h2_f57a46bbacb6_ab7e3b40a677` |
-| `ios12_1` | `ios12_1` | 1.2–1.2 | `h2`, `h2-16`, `h2-15`, `h2-14`, `spdy/3.1`, `spdy/3`, `` | `t12d2310h2_f91c41aead95_12b7a1cb7c36` |
+| `httpx_h1` | `httpx_h1` | 1.2–1.3 | `http/1.1` | `t13d1812h1_85036bcba153_d41ae481755e` |
+| `httpx_h2` | `httpx_h2` | 1.2–1.3 | `http/1.1`, `h2` | `t13d1812h1_85036bcba153_d41ae481755e` |
+| `ios12_1` | `ios12_1` | 1.2–1.2 | `h2`, `h2-16`, `h2-15`, `h2-14`, `spdy/3.1`, `spdy/3` | `t12d2310h2_f91c41aead95_12b7a1cb7c36` |
 | `ios13` | `ios13` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2613h2_2802a3db6c62_845d286b0d67` |
 | `ios14` | `ios14` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2613h2_2802a3db6c62_845d286b0d67` |
 | `ios_app13` | `ios_app13` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1312h2_f57a46bbacb6_38ba08824cc9` |
@@ -39,7 +41,7 @@ All **52** public names are extracted from the published Windows wheel and check
 | `java8_jsse` | `java8_jsse` | 1.2–1.2 | — | `t12d435_1ce71f0edbb1_0dfbe928fe2b` |
 | `mbedtls` | `mbedtls` | 1.2–1.2 | — | `t12d807_ee0b5a6c69b8_cdbdbcd6f742` |
 | `mesh_android2` | `mesh_android2` | 1.2–1.2 | `http/1.1` | `t12d149h1_c866b44c5a26_b39be8c56a14` |
-| `mesh_ios2` | `mesh_ios2` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1712h2_0633f72d41ca_38ba08824cc9` |
+| `mesh_ios2` | `mesh_ios2` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1714h2_0633f72d41ca_14788d8d241b` |
 | `mms_ios` | `mms_ios` | 1.2–1.3 | — | `t13d1810_e8a523a41297_78e6aca7449b` |
 | `node_h1` | `node_h1` | 1.2–1.3 | — | `t13d5211_b262b3658495_8e6e362c5eac` |
 | `node_h2` | `node_h2` | 1.2–1.3 | `h2` | `t13d5212h2_b262b3658495_8e6e362c5eac` |
@@ -49,23 +51,26 @@ All **52** public names are extracted from the published Windows wheel and check
 | `okhttp4_android_9` | `okhttp_android9` | 1.2–1.2 | `h2`, `http/1.1` | `t12d129h2_d34a8e72043a_b39be8c56a14` |
 | `openssl_1_0_2` | `openssl_1_0_2` | 1.2–1.2 | — | `t12d866_e18388e7f3a3_a1e935682795` |
 | `openssl_1_1_1` | `openssl_1_1_1` | 1.2–1.3 | — | `t13d3110_e8f1e7e78f70_5ac7197df9d2` |
-| `python_stock` | `python_stock` | 1.2–1.3 | `http/1.1` | `t13d1812h1_85036bcba153_b26ce05bbdd6` |
+| `python_stock` | `python_stock` | 1.2–1.3 | `http/1.1` | `t13d1712h1_ab0a1bf427ad_882d495ac381` |
+| `requests_313` | `requests_313` | 1.2–1.3 | `http/1.1` | `t13d1812h1_85036bcba153_b26ce05bbdd6` |
 | `rustls` | `rustls` | 1.2–1.3 | — | `t13d1010_61a7ad8aa9b6_3fcd1a44f3e3` |
-| `safari16_auto` | `safari16_auto` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2012h2_a09f3c656075_38ba08824cc9` |
-| `safari180_ios` | `safari180_ios` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2012h2_a09f3c656075_1ee066b2a118` |
+| `safari16_auto` | `safari16_auto` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2014h2_a09f3c656075_14788d8d241b` |
+| `safari180_ios` | `safari180_ios` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2014h2_a09f3c656075_e42f34c56612` |
 | `safari18_macos` | `safari18_macos` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2014h2_a09f3c656075_e42f34c56612` |
 | `safari26_macos` | `safari26_macos` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2014h2_a09f3c656075_d0a99439f9b1` |
-| `safari_ios26` | `safari_ios26` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2012h2_a09f3c656075_1ee066b2a118` |
+| `safari_ios26` | `safari_ios26` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2013h2_a09f3c656075_7f0f34a4126d` |
 | `safari_ios_18_0` | `safari_ios_18_0` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2014h2_a09f3c656075_14788d8d241b` |
-| `safari_ios_26_0` | `safari_ios_26_0` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2014h2_a09f3c656075_e42f34c56612` |
-| `tor145` | `tor145` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1512h2_8daaf6152771_40c704383e9d` |
+| `safari_ios_26_0` | `safari_ios_26_0` | 1.2–1.3 | `h2`, `http/1.1` | `t13d2015h2_a09f3c656075_c258b721e490` |
+| `tor145` | `tor145` | 1.2–1.3 | `h2`, `http/1.1` | `t13d1513h2_8daaf6152771_748f4c70de1c` |
 | `windows_curl_schannel` | `windows_curl_schannel` | 1.2–1.3 | `http/1.1` | `t13d2013h1_2b729b4bf6f3_e24568c0d440` |
 | `windows_dotnet_schannel` | `windows_dotnet_schannel` | 1.2–1.3 | — | `t13d2011_2b729b4bf6f3_36bf25f296df` |
-| `wolfssl` | `wolfssl` | 1.2–1.3 | — | `t13d578_600ce034dffb_51056af69cb2` |
+| `wolfssl` | `wolfssl` | 1.2–1.3 | — | `t13d579_600ce034dffb_d46cefad3824` |
+
+Raw JA3 references: see JSON/CSV or `profile_info(profile)["ja3"]`. / JA3 原始参考值见 JSON、CSV 或 `profile_info(profile)["ja3"]`。
 
 ## HTTP/2 baselines / HTTP/2 基线
 
-`expected_h2()` returns the raw Akamai string, while `expected_h2_hash()` returns its MD5. Both return `None` without H2. / 前者为原始字符串，后者为 MD5；无 H2 时均为 `None`。
+`profile_info(profile)["h2"]` is the raw Akamai string; `profile_info(profile)["h2_hash"]` is its MD5. Both return `None` without H2. / 前者为原始字符串，后者为 MD5；无 H2 时均为 `None`。
 
 | Profile | Expected H2 / 预期 H2 | H2 MD5 |
 | --- | --- | --- |
@@ -83,13 +88,15 @@ All **52** public names are extracted from the published Windows wheel and check
 | `edge101` | `1:65536;3:1000;4:6291456;6:262144\|15663105\|0\|m,a,s,p` | `4f04edce68a7ecbe689edce7bf5f23f3` |
 | `edge157` | `1:65536;2:0;4:6291456;6:262144\|15663105\|0\|m,a,s,p` | `52d84b11737d980aef856699f885ca86` |
 | `edge99` | `1:65536;3:1000;4:6291456;6:262144\|15663105\|0\|m,a,s,p` | `4f04edce68a7ecbe689edce7bf5f23f3` |
-| `firefox120_auto` | `1:65536;2:0;4:131072;5:16384\|12517377\|0\|m,p,a,s` | `6ea73faa8fc5aac76bded7bd238f6433` |
+| `firefox120_auto` | `1:65536;4:131072;5:16384\|12517377\|3:0:0:201,5:0:0:101,7:0:0:1,9:0:7:1,11:0:3:1,13:0:0:241\|m,p,a,s` | `3d9132023bf26a71d40fe766e5c24c9d` |
 | `firefox133` | `1:65536;2:0;4:131072;5:16384\|12517377\|0\|m,p,a,s` | `6ea73faa8fc5aac76bded7bd238f6433` |
 | `firefox135` | `1:65536;2:0;4:131072;5:16384\|12517377\|0\|m,p,a,s` | `6ea73faa8fc5aac76bded7bd238f6433` |
 | `firefox144` | `1:65536;2:0;4:131072;5:16384\|12517377\|0\|m,p,a,s` | `6ea73faa8fc5aac76bded7bd238f6433` |
 | `firefox148` | `1:65536;2:0;4:131072;5:16384\|12517377\|0\|m,p,a,s` | `6ea73faa8fc5aac76bded7bd238f6433` |
 | `gnutls` | — | — |
 | `go_net_http` | `2:0;4:4194304;5:16384;6:10485760\|1073741824\|0\|a,m,p,s` | `cbcbfae223bb97a0cc79109588321a5c` |
+| `httpx_h1` | — | — |
+| `httpx_h2` | `1:4096;2:0;4:65535;5:16384;3:100;6:65536\|16777216\|0\|m,a,s,p` | `29e6a0e9b360185223ec1278a845fdb1` |
 | `ios12_1` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
 | `ios13` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
 | `ios14` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
@@ -109,11 +116,12 @@ All **52** public names are extracted from the published Windows wheel and check
 | `openssl_1_0_2` | — | — |
 | `openssl_1_1_1` | — | — |
 | `python_stock` | — | — |
+| `requests_313` | — | — |
 | `rustls` | — | — |
-| `safari16_auto` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
+| `safari16_auto` | `4:4194304;3:100\|10485760\|0\|m,s,p,a` | `dda308d35f4e5db7b52a61720ca1b122` |
 | `safari180_ios` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
 | `safari18_macos` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
-| `safari26_macos` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
+| `safari26_macos` | `2:0;3:100;4:2097152;9:1\|10420225\|0\|m,s,a,p` | `c52879e43202aeb92740be6e8c86ea96` |
 | `safari_ios26` | `2:0;3:100;4:2097152;9:1\|10420225\|0\|m,s,a,p` | `c52879e43202aeb92740be6e8c86ea96` |
 | `safari_ios_18_0` | `2:0;3:100;4:2097152;8:1;9:1\|10420225\|0\|m,s,a,p` | `d4a2dcbfde511b5040ed5a5190a8d78b` |
 | `safari_ios_26_0` | `2:0;3:100;4:2097152;9:1\|10420225\|0\|m,s,a,p` | `c52879e43202aeb92740be6e8c86ea96` |
@@ -121,13 +129,3 @@ All **52** public names are extracted from the published Windows wheel and check
 | `windows_curl_schannel` | — | — |
 | `windows_dotnet_schannel` | — | — |
 | `wolfssl` | — | — |
-
-ECH GREASE extension 65037 remains incomplete in Chrome/Firefox/Tor templates; Safari macOS H2 SETTINGS `8:1` is pending real-device capture validation. `360_7_5` may not connect to modern servers. These are template and validation limits. / Chrome/Firefox/Tor 尚有 ECH GREASE 缺失，Safari macOS 的 `8:1` 尚待真机核对，`360_7_5` 可能无法连接现代服务端。
-
-## Header guidance / 推荐请求头
-
-[All 52 header examples and provenance / 52 个推荐头示例及来源](HEADERS.md). TLS/H2 baselines are unchanged from 0.2.7; HTTP guidance now covers every template, including explicitly marked minimal application examples. / TLS 与 H2 基线与 0.2.7 相同；现有全部模板均附有请求头建议，最小应用示例已明确标注。
-
-## Native platforms / 原生平台
-
-Version 0.2.9 adds macOS x86_64 and arm64; all five wheels share these same 52 profile templates and header guidance. Both Mac architectures were tested on macOS 15.8.2, with a binary deployment target of 11.0+. / 0.2.9 新增 macOS x86_64 与 arm64；五个平台共用这里的 52 个模板与推荐头。两种 Mac 架构均在 15.8.2 实测，二进制部署目标为 11.0+。
