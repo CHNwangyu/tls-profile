@@ -2,9 +2,13 @@
 
 [中文](#中文) · [English](#english) · [55 个模板 / All profiles](#all-profiles) · [API](#api) · [Python 源码 / Source](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile) · [PyPI](https://pypi.org/project/tls-profile/)
 
-为 Python 的 `requests` 库选择 TLS 和 HTTP/2 模板，保留现有的 `requests.get()`、`requests.post()` 和 `requests.Session` 调用。
+**tls-profile 是为 Python 的 `requests` 库设计的 TLS 指纹补丁。** 无需修改 `requests` 源码或重写业务逻辑，就能为现有的 `requests.get()`、`requests.post()` 和 `requests.Session` 调用切换 TLS 指纹。
 
-Choose TLS and HTTP/2 profiles for HTTPS connections while keeping your existing `requests` calls.
+TLS 握手发生在发送 HTTP 请求头之前。即使更换了 `User-Agent`，服务端仍可能根据默认的握手特征识别客户端。启用补丁后，你可以通过内置或自定义模板调整 TLS 握手和 HTTP/2 设置。
+
+**tls-profile is a patch for Python’s `requests` library that lets you select a TLS fingerprint.** Keep your existing `requests.get()`, `requests.post()` and `requests.Session` calls without editing the `requests` source code or rewriting your application logic.
+
+The TLS handshake happens before the client sends HTTP headers. Even if you change the `User-Agent`, a server may still recognize the client by its default handshake. With the patch enabled, you can choose a built-in profile or define your own to configure the TLS handshake and HTTP/2 settings.
 
 ## 中文
 
