@@ -40,7 +40,7 @@ Edge 99/101 使用完整版本，Safari 18/26 采用参考顺序和 priority。G
 
 `Accept-Encoding` depends on installed urllib3 decoders. HTTP/2 removes Connection and handles pseudo-headers separately. / 压缩协商取决于已安装的解码器。HTTP/2 会移除 Connection，伪头单独处理。
 
-[Sources / 来源](header_hints.json) · [Examples / 示例](header_examples.json) · [Session order and migration / 会话顺序与迁移](MIGRATION_0.3.md)
+[Sources / 来源](header_hints.json) · [Examples / 示例](header_examples.json) · [Session header examples / 会话请求头示例](MIGRATION_0.3.md)
 
 | Profile | Kind / 类型 | UA hint / UA 提示 | Recommendation / 建议 |
 | --- | --- | --- | --- |
