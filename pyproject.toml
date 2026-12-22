@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tls-profile"
+version = "0.3.0"
+description = "Scoped TLS ClientHello profiles for requests"
+readme = "README.md"
+requires-python = ">=3.10,<3.15.4"
+license = "Apache-2.0 AND MIT AND PSF-2.0 AND Zlib AND BSD-3-Clause AND LicenseRef-tls-profile-native"
+license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
+dependencies = [
+    "requests>=2.30,<2.35",
+    "urllib3>=2.0.2,<2.9",
+    "h2>=4,<5",
+]
+keywords = ["tls", "fingerprint", "ja4", "requests", "http2"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS :: MacOS X",
+]
+
+[project.urls]
+Source = "https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile"
+Homepage = "https://github.com/CHNwangyu/tls-profile"
+Documentation = "https://github.com/CHNwangyu/tls-profile#english"
+"Fingerprint catalogue" = "https://github.com/CHNwangyu/tls-profile/blob/main/docs/PROFILES.md"
+Issues = "https://github.com/CHNwangyu/tls-profile/issues"
+
+[project.optional-dependencies]
+http2 = []
+socks = ["PySocks>=1.7,<2"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["tls_profile", "tls_profile.transport"]
+
+[tool.setuptools.package-data]
+tls_profile = [
+    "PROFILE_METADATA.json",
+    "TLS_TEMPLATES.json",
+    "COMPRESSION_LICENSES.txt",
+    "PROFILES.txt",
+    "_native/linux/cp*/*_tls_profile_ssl*.so",
+    "_native/linux/lib/*.so*",
+    "_native/linux_aarch64/cp*/*_tls_profile_ssl*.so",
+    "_native/linux_aarch64/lib/*.so*",
+    "_native/windows/cp*/_tls_profile_ssl.pyd",
+    "_native/windows/lib/*.dll",
+    "_native/macos_x86_64/cp*/*_tls_profile_ssl*.so",
+    "_native/macos_x86_64/lib/*.dylib",
+    "_native/macos_arm64/cp*/*_tls_profile_ssl*.so",
+    "_native/macos_arm64/lib/*.dylib",
+]

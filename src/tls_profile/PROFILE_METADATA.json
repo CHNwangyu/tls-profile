@@ -1,0 +1,674 @@
+{
+  "360_11": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "360_11",
+    "expected_h2": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": null,
+    "expected_ja4": "t13d1615h2_46e7e9700bed_eb153343c55e",
+    "h2_profile": "chrome120",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "360_7_5": {
+    "alpn": [
+      "spdy/2",
+      "spdy/3",
+      "spdy/3.1",
+      "http/1.1"
+    ],
+    "engine": "360_7_5",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t12d2010h1_0bf03fa604e3_736b2a1ed4d3",
+    "h2_profile": null,
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "android11_okhttp": {
+    "alpn": [],
+    "engine": "android11_okhttp",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t12d127_d34a8e72043a_036209cd1ead",
+    "h2_profile": null,
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "boringssl": {
+    "alpn": [],
+    "engine": "boringssl",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d1710_5b57614c22b0_78e6aca7449b",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "chrome110": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "chrome110",
+    "expected_h2": "1:65536;2:0;3:1000;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,35-11-45-65281-13-18-5-0-43-51-16-17513-10-23-27-21,29-23-24,0",
+    "expected_ja4": "t13d1516h2_8daaf6152771_e5627efa2ab1",
+    "h2_profile": "chrome110",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "chrome120": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "chrome120",
+    "expected_h2": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,0-45-43-5-23-35-13-65281-16-65037-18-51-10-11-17513-27,29-23-24,0",
+    "expected_ja4": "t13d1516h2_8daaf6152771_02713d6af862",
+    "h2_profile": "chrome120",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "chrome136": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "chrome136",
+    "expected_h2": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,65281-11-23-27-18-43-16-13-45-0-35-65037-5-17613-10-51,4588-29-23-24,0",
+    "expected_ja4": "t13d1516h2_8daaf6152771_d8a2da3f94cd",
+    "h2_profile": "chrome136",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "chrome150": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "chrome150",
+    "expected_h2": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,51-0-17613-65281-10-27-35-5-23-43-13-18-11-65037-16-45,4588-29-23-24,0",
+    "expected_ja4": "t13d1516h2_8daaf6152771_806a8c22fdea",
+    "h2_profile": "chrome136",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "chrome158": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "chrome158",
+    "expected_h2": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": null,
+    "expected_ja4": "t13d1516h2_8daaf6152771_447d952d5833",
+    "h2_profile": "chrome136",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "curl_openssl": {
+    "alpn": [
+      "http/1.1"
+    ],
+    "engine": "curl_openssl",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d3113h1_e8f1e7e78f70_ce5650b735ce",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "dotnet8_openssl": {
+    "alpn": [],
+    "engine": "dotnet8_openssl",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d3111_e8f1e7e78f70_f6eeaf393d2e",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "edge101": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "edge101",
+    "expected_h2": "1:65536;3:1000;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-13-18-51-45-43-27-17513-21,29-23-24,0",
+    "expected_ja4": "t13d1516h2_8daaf6152771_e5627efa2ab1",
+    "h2_profile": "edge101",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "edge157": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "chrome150",
+    "expected_h2": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,51-0-17613-65281-10-27-35-5-23-43-13-18-11-65037-16-45,4588-29-23-24,0",
+    "expected_ja4": "t13d1516h2_8daaf6152771_806a8c22fdea",
+    "h2_profile": "chrome136",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "edge99": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "edge101",
+    "expected_h2": "1:65536;3:1000;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-13-18-51-45-43-27-17513-21,29-23-24,0",
+    "expected_ja4": "t13d1516h2_8daaf6152771_e5627efa2ab1",
+    "h2_profile": "edge101",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "firefox120_auto": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "firefox120_auto",
+    "expected_h2": "1:65536;4:131072;5:16384|12517377|3:0:0:201,5:0:0:101,7:0:0:1,9:0:7:1,11:0:3:1,13:0:0:241|m,p,a,s",
+    "expected_ja3": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49162-49161-49171-49172-156-157-47-53,0-23-65281-10-11-16-5-34-51-43-13-28-65037,29-23-24-25-256-257,0",
+    "expected_ja4": "t13d1713h2_5b57614c22b0_748f4c70de1c",
+    "h2_profile": "firefox120",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "firefox133": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "firefox133",
+    "expected_h2": "1:65536;2:0;4:131072;5:16384|12517377|0|m,p,a,s",
+    "expected_ja3": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49162-49161-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-34-51-43-13-45-28-27-65037,4588-29-23-24-25-256-257,0",
+    "expected_ja4": "t13d1716h2_5b57614c22b0_eeeea6562960",
+    "h2_profile": "firefox135",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "firefox135": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "firefox135",
+    "expected_h2": "1:65536;2:0;4:131072;5:16384|12517377|0|m,p,a,s",
+    "expected_ja3": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49162-49161-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-34-18-51-43-13-45-28-27-65037,4588-29-23-24-25-256-257,0",
+    "expected_ja4": "t13d1717h2_5b57614c22b0_3cbfd9057e0d",
+    "h2_profile": "firefox135",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "firefox144": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "firefox144",
+    "expected_h2": "1:65536;2:0;4:131072;5:16384|12517377|0|m,p,a,s",
+    "expected_ja3": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49162-49161-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-34-18-51-43-13-45-28-27-65037,4588-29-23-24-25-256-257,0",
+    "expected_ja4": "t13d1717h2_5b57614c22b0_3cbfd9057e0d",
+    "h2_profile": "firefox135",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "firefox148": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "firefox148",
+    "expected_h2": "1:65536;2:0;4:131072;5:16384|12517377|0|m,p,a,s",
+    "expected_ja3": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49162-49161-49171-49172-51-57-156-157-47-53,0-23-65281-10-11-35-16-5-34-18-51-43-13-45-28-27-65037,4588-29-23-24-25-256-257,0",
+    "expected_ja4": "t13d1917h2_4d8ed5baf28e_3cbfd9057e0d",
+    "h2_profile": "firefox135",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "gnutls": {
+    "alpn": [],
+    "engine": "gnutls",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d7511_479067518aa3_fb8d5ffd48c1",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "go_net_http": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "go_net_http",
+    "expected_h2": "2:0;4:4194304;5:16384;6:10485760|1073741824|0|a,m,p,s",
+    "expected_ja3": "771,49195-49199-49196-49200-52393-52392-49161-49171-49162-49172-4865-4866-4867,0-11-65281-23-18-5-10-13-50-16-43-51,4588-4587-4589-29-23-24-25,0",
+    "expected_ja4": "t13d1312h2_f57a46bbacb6_ab7e3b40a677",
+    "h2_profile": "go_h2",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "httpx_h1": {
+    "alpn": [
+      "http/1.1"
+    ],
+    "engine": "httpx_h1",
+    "expected_h2": null,
+    "expected_ja3": "771,4866-4867-4865-49196-49200-49195-49199-52393-52392-49188-49192-49187-49191-159-158-107-103-255,0-11-10-35-16-22-23-13-43-45-51-21,29-23-30-25-24-256-257-258-259-260,0-1-2",
+    "expected_ja4": "t13d1812h1_85036bcba153_d41ae481755e",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "httpx_h2": {
+    "alpn": [
+      "http/1.1",
+      "h2"
+    ],
+    "engine": "httpx_h2",
+    "expected_h2": "1:4096;2:0;4:65535;5:16384;3:100;6:65536|16777216|0|m,a,s,p",
+    "expected_ja3": "771,4866-4867-4865-49196-49200-49195-49199-52393-52392-49188-49192-49187-49191-159-158-107-103-255,0-11-10-35-16-22-23-13-43-45-51-21,29-23-30-25-24-256-257-258-259-260,0-1-2",
+    "expected_ja4": "t13d1812h1_85036bcba153_d41ae481755e",
+    "h2_profile": "httpx_h2",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "ios12_1": {
+    "alpn": [
+      "h2",
+      "h2-16",
+      "h2-15",
+      "h2-14",
+      "spdy/3.1",
+      "spdy/3"
+    ],
+    "engine": "ios12_1",
+    "expected_h2": "2:0;3:100;4:2097152;8:1;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": null,
+    "expected_ja4": "t12d2310h2_f91c41aead95_12b7a1cb7c36",
+    "h2_profile": "safari180_ios",
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "ios13": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "ios13",
+    "expected_h2": "2:0;3:100;4:2097152;8:1;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": null,
+    "expected_ja4": "t13d2613h2_2802a3db6c62_845d286b0d67",
+    "h2_profile": "safari180_ios",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "ios14": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "ios14",
+    "expected_h2": "2:0;3:100;4:2097152;8:1;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": null,
+    "expected_ja4": "t13d2613h2_2802a3db6c62_845d286b0d67",
+    "h2_profile": "safari180_ios",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "ios_app13": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "ios_app13",
+    "expected_h2": "1:4096;2:1;3:100;4:2097152;5:16384;6:4294967295|15663105|0|m,s,p,a",
+    "expected_ja3": null,
+    "expected_ja4": "t13d1312h2_f57a46bbacb6_38ba08824cc9",
+    "h2_profile": "ios_app_confirmed",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "java17_jsse": {
+    "alpn": [],
+    "engine": "java17_jsse",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d3112_1d947a95fc68_7e1102d2036b",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "java8_jsse": {
+    "alpn": [],
+    "engine": "java8_jsse",
+    "expected_h2": null,
+    "expected_ja3": "771,49188-49192-61-49190-49194-107-106-49162-49172-53-49157-49167-57-56-49187-49191-60-49189-49193-103-64-49161-49171-47-49156-49166-51-50-49196-49195-49200-157-49198-49202-159-163-49199-156-49197-49201-158-162-255,10-11-13-23-0,23-24-25-9-10-11-12-13-14-22,0",
+    "expected_ja4": "t12d435_1ce71f0edbb1_0dfbe928fe2b",
+    "h2_profile": null,
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "mbedtls": {
+    "alpn": [],
+    "engine": "mbedtls",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t12d807_ee0b5a6c69b8_cdbdbcd6f742",
+    "h2_profile": null,
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "mesh_android2": {
+    "alpn": [
+      "http/1.1"
+    ],
+    "engine": "mesh_android2",
+    "expected_h2": null,
+    "expected_ja3": "771,49195-49196-52393-49199-49200-52392-49161-49162-49171-49172-156-157-47-53,65281-0-23-35-13-5-16-11-10,29-23-24,0",
+    "expected_ja4": "t12d149h1_c866b44c5a26_b39be8c56a14",
+    "h2_profile": null,
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "mesh_ios2": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "mesh_ios2",
+    "expected_h2": "1:4096;3:100;4:2097152|15663105|0|m,a,s,p",
+    "expected_ja3": "771,4865-4866-4867-49196-49195-52393-49200-49199-52392-49188-49187-49162-49161-49192-49191-49172-49171,0-23-65281-10-11-16-5-13-18-51-45-43-27-21,29-23-24-25,0",
+    "expected_ja4": "t13d1714h2_0633f72d41ca_14788d8d241b",
+    "h2_profile": "mesh_ios2",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "mms_ios": {
+    "alpn": [],
+    "engine": "mms_ios",
+    "expected_h2": null,
+    "expected_ja3": "771,4867-4865-4866-52393-52392-49195-49199-49196-49200-49161-49171-49162-49172-156-157-47-53-10,0-23-65281-10-11-35-13-51-45-43,29-23-24,0",
+    "expected_ja4": "t13d1810_e8a523a41297_78e6aca7449b",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "node_h1": {
+    "alpn": [],
+    "engine": "node_h1",
+    "expected_h2": null,
+    "expected_ja3": "771,4866-4867-4865-49199-49195-49200-49196-158-49191-103-49192-107-163-159-52393-52392-52394-49325-49311-49245-49249-49239-49235-162-49324-49310-49244-49248-49238-49234-49188-106-49187-64-49162-49172-57-56-49161-49171-51-50-157-49309-49233-156-49308-49232-61-60-53-47,65281-0-11-10-35-22-23-13-43-45-51,4588-29-23-30-24-25-256-257,0-1-2",
+    "expected_ja4": "t13d5211_b262b3658495_8e6e362c5eac",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "node_h2": {
+    "alpn": [
+      "h2"
+    ],
+    "engine": "node_h2",
+    "expected_h2": "|00|0|p,m,a,s",
+    "expected_ja3": "771,4866-4867-4865-49199-49195-49200-49196-158-49191-103-49192-107-163-159-52393-52392-52394-49325-49311-49245-49249-49239-49235-162-49324-49310-49244-49248-49238-49234-49188-106-49187-64-49162-49172-57-56-49161-49171-51-50-157-49309-49233-156-49308-49232-61-60-53-47,65281-0-11-10-35-16-22-23-13-43-45-51,4588-29-23-30-24-25-256-257,0-1-2",
+    "expected_ja4": "t13d5212h2_b262b3658495_8e6e362c5eac",
+    "h2_profile": "node_h2",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "okhttp4_android_10": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "okhttp_android10",
+    "expected_h2": "4:16777216|16711681|0|m,p,a,s",
+    "expected_ja3": "771,4865-4866-4867-49195-49196-52393-49199-49200-52392-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-13-51-45-43-21,29-23-24,0",
+    "expected_ja4": "t13d1513h2_8daaf6152771_eca864cca44a",
+    "h2_profile": "okhttp_android",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "okhttp4_android_7": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "okhttp_android7",
+    "expected_h2": "4:16777216|16711681|0|m,p,a,s",
+    "expected_ja3": "771,49195-49196-52393-49199-49200-52392-49171-49172-156-157-47-53,65281-0-23-35-13-16-11-10,23-24-25,0",
+    "expected_ja4": "t12d128h2_d34a8e72043a_31a7e1922da8",
+    "h2_profile": "okhttp_android",
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "okhttp4_android_8": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "okhttp_android8",
+    "expected_h2": "4:16777216|16711681|0|m,p,a,s",
+    "expected_ja3": "771,49195-49196-52393-49199-49200-52392-49171-49172-156-157-47-53,65281-0-23-35-13-5-16-11-10,29-23-24,0",
+    "expected_ja4": "t12d129h2_d34a8e72043a_e08eabe7240f",
+    "h2_profile": "okhttp_android",
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "okhttp4_android_9": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "okhttp_android9",
+    "expected_h2": "4:16777216|16711681|0|m,p,a,s",
+    "expected_ja3": "771,49195-49196-52393-49199-49200-52392-49171-49172-156-157-47-53,65281-0-23-35-13-5-16-11-10,29-23-24,0",
+    "expected_ja4": "t12d129h2_d34a8e72043a_b39be8c56a14",
+    "h2_profile": "okhttp_android",
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "openssl_1_0_2": {
+    "alpn": [],
+    "engine": "openssl_1_0_2",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t12d866_e18388e7f3a3_a1e935682795",
+    "h2_profile": null,
+    "max_version": "1.2",
+    "min_version": "1.2"
+  },
+  "openssl_1_1_1": {
+    "alpn": [],
+    "engine": "openssl_1_1_1",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d3110_e8f1e7e78f70_5ac7197df9d2",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "python_stock": {
+    "alpn": [
+      "http/1.1"
+    ],
+    "engine": "python_stock",
+    "expected_h2": null,
+    "expected_ja3": "771,4866-4867-4865-49196-49200-49195-49199-52393-52392-49188-49192-49187-49191-159-158-107-103,65281-0-11-10-16-22-23-49-13-43-45-51,4588-29-23-30-24-25-256-257,0-1-2",
+    "expected_ja4": "t13d1712h1_ab0a1bf427ad_882d495ac381",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "requests_313": {
+    "alpn": [
+      "http/1.1"
+    ],
+    "engine": "requests_313",
+    "expected_h2": null,
+    "expected_ja3": "771,4866-4867-4865-49196-49200-49195-49199-52393-52392-49188-49192-49187-49191-159-158-107-103-255,0-11-10-16-22-23-49-13-43-45-51-21,29-23-30-25-24-256-257-258-259-260,0-1-2",
+    "expected_ja4": "t13d1812h1_85036bcba153_b26ce05bbdd6",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "rustls": {
+    "alpn": [],
+    "engine": "rustls",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d1010_61a7ad8aa9b6_3fcd1a44f3e3",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "safari16_auto": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "safari16_auto",
+    "expected_h2": "4:4194304;3:100|10485760|0|m,s,p,a",
+    "expected_ja3": "771,4865-4866-4867-49196-49195-52393-49200-49199-52392-49162-49161-49172-49171-157-156-53-47-49160-49170-10,0-23-65281-10-11-16-5-13-18-51-45-43-27-21,29-23-24-25,0",
+    "expected_ja4": "t13d2014h2_a09f3c656075_14788d8d241b",
+    "h2_profile": "safari16",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "safari180_ios": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "safari180_ios",
+    "expected_h2": "2:0;3:100;4:2097152;8:1;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": "771,4865-4866-4867-49196-49195-52393-49200-49199-52392-49162-49161-49172-49171-157-156-53-47-49160-49170-10,0-23-65281-10-11-16-5-13-18-51-45-43-27-21,29-23-24-25,0",
+    "expected_ja4": "t13d2014h2_a09f3c656075_e42f34c56612",
+    "h2_profile": "safari180_ios",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "safari18_macos": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "safari18_macos",
+    "expected_h2": "2:0;3:100;4:2097152;8:1;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": "771,4865-4866-4867-49196-49195-52393-49200-49199-52392-49162-49161-49172-49171-157-156-53-47-49160-49170-10,0-23-65281-10-11-16-5-13-18-51-45-43-27-21,29-23-24-25,0",
+    "expected_ja4": "t13d2014h2_a09f3c656075_e42f34c56612",
+    "h2_profile": "safari180_ios",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "safari26_macos": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "safari26_macos",
+    "expected_h2": "2:0;3:100;4:2097152;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": "771,4866-4867-4865-49196-49195-52393-49200-49199-52392-49162-49161-49172-49171-157-156-53-47-49160-49170-10,0-23-65281-10-11-35-16-5-13-18-51-45-43-27,4588-29-23-24-25,0",
+    "expected_ja4": "t13d2014h2_a09f3c656075_d0a99439f9b1",
+    "h2_profile": "safari_ios26",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "safari_ios26": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "safari_ios26",
+    "expected_h2": "2:0;3:100;4:2097152;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": "771,4866-4867-4865-49196-49195-52393-49200-49199-52392-49162-49161-49172-49171-157-156-53-47-49160-49170-10,0-23-65281-10-11-16-5-13-18-51-45-43-27,4588-29-23-24-25,0",
+    "expected_ja4": "t13d2013h2_a09f3c656075_7f0f34a4126d",
+    "h2_profile": "safari_ios26",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "safari_ios_18_0": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "safari_ios_18_0",
+    "expected_h2": "2:0;3:100;4:2097152;8:1;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": "771,4865-4866-4867-49196-49195-52393-49200-49199-52392-49162-49161-49172-49171-157-156-53-47-49160-49170-10,0-23-65281-10-11-16-5-13-18-51-45-43-27-21,29-23-24-25,0",
+    "expected_ja4": "t13d2014h2_a09f3c656075_14788d8d241b",
+    "h2_profile": "safari180_ios",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "safari_ios_26_0": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "safari_ios_26_0",
+    "expected_h2": "2:0;3:100;4:2097152;9:1|10420225|0|m,s,a,p",
+    "expected_ja3": "771,4865-4866-4867-49196-49195-52393-49200-49199-52392-49162-49161-49172-49171-157-156-53-47-49160-49170-10,0-23-65281-10-11-35-16-5-13-18-51-45-43-27-21,29-23-24-25,0",
+    "expected_ja4": "t13d2015h2_a09f3c656075_c258b721e490",
+    "h2_profile": "safari_ios26",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "tor145": {
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "engine": "tor145",
+    "expected_h2": "1:65536;2:0;4:131072;5:16384|12517377|0|m,p,a,s",
+    "expected_ja3": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49171-49172-156-157-47-53,0-23-65281-10-11-16-5-34-51-43-13-28-65037,29-23-24-25-256-257,0",
+    "expected_ja4": "t13d1513h2_8daaf6152771_748f4c70de1c",
+    "h2_profile": "tor145",
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "windows_curl_schannel": {
+    "alpn": [
+      "http/1.1"
+    ],
+    "engine": "windows_curl_schannel",
+    "expected_h2": null,
+    "expected_ja3": "771,4866-4865-49196-49195-49200-49199-49188-49187-49192-49191-49162-49161-49172-49171-157-156-61-60-53-47,0-5-43-13-35-10-11-16-51-49-23-65281-45,29-23-24,0",
+    "expected_ja4": "t13d2013h1_2b729b4bf6f3_e24568c0d440",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "windows_dotnet_schannel": {
+    "alpn": [],
+    "engine": "windows_dotnet_schannel",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d2011_2b729b4bf6f3_36bf25f296df",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  },
+  "wolfssl": {
+    "alpn": [],
+    "engine": "wolfssl",
+    "expected_h2": null,
+    "expected_ja3": null,
+    "expected_ja4": "t13d579_600ce034dffb_d46cefad3824",
+    "h2_profile": null,
+    "max_version": "1.3",
+    "min_version": "1.2"
+  }
+}

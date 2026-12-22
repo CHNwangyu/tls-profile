@@ -1,6 +1,6 @@
 # tls-profile 0.3.0
 
-[中文](#中文) · [English](#english) · [55 个模板 / All profiles](#all-profiles) · [API](#api) · [PyPI](https://pypi.org/project/tls-profile/)
+[中文](#中文) · [English](#english) · [55 个模板 / All profiles](#all-profiles) · [API](#api) · [Python 源码 / Source](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile) · [PyPI](https://pypi.org/project/tls-profile/)
 
 为 Python Requests 的 HTTPS 请求选择 TLS 和 HTTP/2 模板，保留现有的 `requests.get()`、`post()` 和 `Session` 调用。
 
@@ -34,11 +34,12 @@ Choose TLS and HTTP/2 profiles for HTTPS requests without rewriting your Python 
 ### 2. 安装
 
 ```bash
-python -m pip install --upgrade tls-profile
-python -m pip show tls-profile
+python -m pip install --upgrade "tls-profile==0.3.0"
 ```
 
-`pip` 从 PyPI 安装与当前环境兼容的最新版本。本文示例适用于 **0.3.0**，请用 `pip show` 核对版本。HTTP/2 已包含；需要 SOCKS 时使用 `python -m pip install -U "tls-profile[socks]"`。
+HTTP/2 已包含。需要 SOCKS 时使用 `python -m pip install -U "tls-profile[socks]==0.3.0"`。
+
+[Python 源码](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile)采用 [Apache-2.0](LICENSE) 许可。官方 wheel 包含运行所需的原生二进制组件，项目自有的原生修改保留专有许可。详见[组件和许可声明](NOTICE)与[本地开发说明](docs/DEVELOPMENT.md)。
 
 <a id="zh-quick"></a>
 
@@ -242,11 +243,12 @@ On CentOS 7 and Ubuntu 18.04, use a supported Python with working SSL and pip 20
 ### 2. Install
 
 ```bash
-python -m pip install --upgrade tls-profile
-python -m pip show tls-profile
+python -m pip install --upgrade "tls-profile==0.3.0"
 ```
 
-`pip` installs the latest compatible version from PyPI. These examples target **0.3.0**. Check the installed version with `pip show`. HTTP/2 is included. For SOCKS support, use `python -m pip install -U "tls-profile[socks]"`.
+HTTP/2 is included. For SOCKS support, use `python -m pip install -U "tls-profile[socks]==0.3.0"`.
+
+The project’s [Python source](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile) is licensed under [Apache-2.0](LICENSE). Official wheels include the required native binaries. Project-specific native modifications remain proprietary. See [component notices](NOTICE) and [local development](docs/DEVELOPMENT.md#english).
 
 <a id="en-quick"></a>
 

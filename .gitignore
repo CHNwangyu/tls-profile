@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.pyd
+*.dll
+*.so
+*.so.*
+*.dylib
+src/tls_profile/_native/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+*.whl
+.pytest_cache/
+.env
+.pypirc
