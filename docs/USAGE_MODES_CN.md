@@ -21,6 +21,8 @@ tp.disable()
 
 ### 自定义 TLS 模板
 
+[完全自定义示范（不填 `base`）](https://github.com/CHNwangyu/tls-profile/blob/main/docs/TLS_TEMPLATE.md#standalone) · [下载 standalone.json](https://raw.githubusercontent.com/CHNwangyu/tls-profile/main/docs/standalone.json) · [每个字段的取值与默认值](https://github.com/CHNwangyu/tls-profile/blob/main/docs/JSON_FIELDS.md)
+
 只有 `tp.enable(config)` 接受非空配置字典。省略 `base` 使用独立配置，返回可选标签 `name`（默认为 `custom`）。要继承模板，传入 `{"base":"chrome136"}` 或加上覆盖字段，返回基础模板名。`base` 和 `name` 不能同时填写。下面的例子只使用 TLS 1.3，指定两个密码套件，并从三个支持的组中选择两个用于首次密钥共享：
 
 ```python

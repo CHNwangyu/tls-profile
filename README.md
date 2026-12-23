@@ -123,6 +123,8 @@ with tp.Session("chrome136") as session:
 
 ### 5. 自定义配置
 
+**从零写 JSON：** [完整演示与实测](docs/TLS_TEMPLATE.md#standalone) · [独立配置 standalone.json](docs/standalone.json) · [逐字段查默认值与可选值](docs/JSON_FIELDS.md) · [算法名称与编号](docs/JSON_FIELDS.md#ids)
+
 把一个非空字典传给 `tp.enable(config)`。**省略 `base` 就是独立配置**，未填写的字段使用[通用默认值](src/tls_profile/TLS_DEFAULTS.json)。例如，下面的请求只用 TLS 1.3，允许协商 HTTP/2 或 HTTP/1.1：
 
 ```python
@@ -160,7 +162,7 @@ tp.disable()
 
 `http2` 子字段逐项合并，数组整体替换。未知字段或冲突组合会抛出 `ValueError`。独立模式下 `diagnostics()["custom_config"]["base"]` 为 `None`。55 份完整内置 JSON 也可删除 `base` 后加载；套件、签名、支持组、密钥共享和证书压缩可以混用名称与编号。保留的历史列表和专用扩展必须来自同一原生策略，详见[字段说明](docs/TLS_TEMPLATE.md)。
 
-[字段说明](docs/TLS_TEMPLATE.md) · [完整 chrome136](docs/chrome136.json) · [自定义 JSON 示例](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [全部模板 JSON](src/tls_profile/TLS_TEMPLATES.json)
+[字段说明](docs/TLS_TEMPLATE.md) · [完整 chrome136](docs/chrome136.json) · [继承 chrome136 的示例](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [全部模板 JSON](src/tls_profile/TLS_TEMPLATES.json)
 
 <a id="zh-more"></a>
 
@@ -326,6 +328,8 @@ All 55 profiles have [header examples](docs/header_examples.json). Of these, 39 
 
 ### 5. Custom configuration
 
+**Start from scratch:** [Full walkthrough and verified results](docs/TLS_TEMPLATE.md#standalone) · [standalone.json](docs/standalone.json) · [Fields, defaults and allowed values](docs/JSON_FIELDS.md) · [Names and IDs](docs/JSON_FIELDS.md#ids)
+
 Pass one non-empty dictionary to `tp.enable(config)`. **Omit `base` for a standalone configuration.** Unspecified fields use the [documented defaults](src/tls_profile/TLS_DEFAULTS.json). This example requires TLS 1.3 and offers HTTP/2 and HTTP/1.1:
 
 ```python
@@ -363,7 +367,7 @@ tp.disable()
 
 Each `http2` field merges separately. Arrays replace entire lists. Unknown fields and incompatible combinations raise `ValueError`. In standalone mode, `diagnostics()["custom_config"]["base"]` is `None`. All 55 complete exports also load without `base`. The five algorithm lists accept names and IDs. Retained historical lists and opaque extensions must come from the same native policy; see the [field guide](docs/TLS_TEMPLATE.md#english).
 
-[Field guide](docs/TLS_TEMPLATE.md#english) · [Full chrome136](docs/chrome136.json) · [Custom JSON example](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [All templates](src/tls_profile/TLS_TEMPLATES.json)
+[Field guide](docs/TLS_TEMPLATE.md#english) · [Full chrome136](docs/chrome136.json) · [Inherit from chrome136](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [All templates](src/tls_profile/TLS_TEMPLATES.json)
 
 <a id="en-more"></a>
 

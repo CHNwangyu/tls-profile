@@ -1,6 +1,6 @@
 # 自定义配置 / Custom configuration · 0.3.1
 
-[返回首页](../README.md#zh-config) · [English](#english) · [完整 chrome136](chrome136.json) · [全部 55 份](../src/tls_profile/TLS_TEMPLATES.json) · [JSON Schema](TLS_TEMPLATE.schema.json) · [精简自定义示例](TLS_TEMPLATE.json)
+[返回首页](../README.md#zh-config) · [完整独立示例](#standalone) · [字段与取值](JSON_FIELDS.md) · [English](#english) · [完整 chrome136](chrome136.json) · [全部 55 份](../src/tls_profile/TLS_TEMPLATES.json) · [JSON Schema](TLS_TEMPLATE.schema.json) · [继承示例](TLS_TEMPLATE.json)
 
 只需 `tp.enable(config)` 一个入口，传入非空字典。用 `json.load(f)` 读取 UTF-8 文件，或用 `json.loads(text)` 解析字符串。不要直接传文件名、JSON 字符串或整个模板集合。
 
@@ -18,7 +18,98 @@ Pass one non-empty dictionary to `tp.enable(config)`. Omit `base` for standalone
 
 ## 读取配置 / Load a configuration
 
-### 自己写一份 JSON / Write your own JSON
+<a id="standalone"></a>
+
+### 完全自定义：从 JSON 发出请求 / Standalone JSON to HTTPS
+
+[下载 standalone.json](https://raw.githubusercontent.com/CHNwangyu/tls-profile/main/docs/standalone.json) · [在 GitHub 查看 / View JSON](standalone.json) · [逐字段查值 / Field reference](JSON_FIELDS.md) · [算法名称与编号 / Names and IDs](JSON_FIELDS.md#ids)
+
+把 [standalone.json](standalone.json) 存到运行 Python 的**当前工作目录**。这是仓库中的示例文件，需单独下载。它写全了 27 个传输字段（含 `http2`）和 9 个 HTTP/2 子字段，另加一个 `name`，没有 `base`。日常使用只写需要改的字段就行。
+
+Save [standalone.json](standalone.json) in your **working directory**. This repository example explicitly sets all 27 transport fields (including `http2`), the nine HTTP/2 subfields and an optional label. It needs no preset. You can omit fields to use their defaults.
+
+```python
+import json
+import requests
+import tls_profile as tp
+
+with open("standalone.json", encoding="utf-8") as f:
+    config = json.load(f)
+
+print(tp.enable(config))                         # demo-client
+print(tp.diagnostics()["custom_config"]["base"])  # None
+response = requests.get("https://example.com/", timeout=10)
+print(response.status_code)
+tp.disable()
+```
+
+本例提供 TLS 1.2 和 1.3，优先使用 HTTP/2，也接受 HTTP/1.1。`"msap"` 指定 HTTP/2 伪头顺序：`:method`、`:scheme`、`:authority`、`:path`。`[4, 1048576]` 是每条流的初始窗口；`983041` 是连接窗口的**增量**，加上初始的 65535 后也是 1 MiB。应用请求头照常通过 `requests.get(..., headers=...)` 传入。
+
+This client offers TLS 1.2 and 1.3, preferring HTTP/2 with HTTP/1.1 fallback. On h2, `"msap"` orders the pseudo-headers as method, scheme, authority, path. Setting 4 sets a 1 MiB stream window; the connection starts at 65,535 bytes and grows by 983,041 to reach 1 MiB. Pass application headers to `requests` as usual.
+
+<details>
+<summary>展开完整 JSON / Show the full JSON</summary>
+
+```json
+{
+  "name": "demo-client",
+  "tls_min": "1.2",
+  "tls_max": "1.3",
+  "alpn": ["h2", "http/1.1"],
+  "cipher_suites": [
+    "TLS_AES_128_GCM_SHA256", 4866, 4867,
+    "ECDHE-RSA-AES128-GCM-SHA256", "ECDHE-ECDSA-AES128-GCM-SHA256",
+    49200, 49196
+  ],
+  "supported_groups": ["X25519", "P-256", "P-384"],
+  "key_share_groups": ["X25519", "P-256"],
+  "signature_algorithms": [
+    "ecdsa_secp256r1_sha256", "rsa_pss_rsae_sha256",
+    "ecdsa_secp384r1_sha384", "rsa_pss_rsae_sha384",
+    "rsa_pss_rsae_sha512", "ed25519", "rsa_pkcs1_sha256"
+  ],
+  "extension_order": [0, 10, 11, 13, 16, 5, 23, 43, 45, 51, 27, 65281],
+  "point_formats": [0],
+  "grease_extensions": [],
+  "grease_extension_lengths": [],
+  "grease_version": "auto",
+  "permute_extensions": false,
+  "ech_grease": false,
+  "ech_grease_size": null,
+  "alps": null,
+  "certificate_compression": ["zlib", "brotli"],
+  "padding_bytes": "auto",
+  "session_ticket": false,
+  "status_request": true,
+  "signed_certificate_timestamp": false,
+  "psk_key_exchange_modes": true,
+  "extended_master_secret": true,
+  "encrypt_then_mac": true,
+  "renegotiation_info": true,
+  "native_extensions": [],
+  "http2": {
+    "settings": [[1, 4096], [2, 0], [4, 1048576], [5, 16384], [6, 65536]],
+    "window_increment": 983041,
+    "header_order": "msap",
+    "priority_weight": null,
+    "priority_exclusive": false,
+    "priority_depends_on": 0,
+    "initial_stream_id": 1,
+    "priority_tree": [],
+    "firefox_headers": false
+  }
+}
+```
+
+</details>
+
+**实测 / Verified with 0.3.1** — Windows x64 · CPython 3.15.2 · requests 2.34.2 · urllib3 2.8.1
+
+- 运行上面的代码，依次输出 `demo-client`、`None`、`200`。`None` 表示没有继承模板。`diagnostics()` 显示的是配置摘要，协商结果要看服务端记录。
+- 同一文件在开启证书校验的本机 HTTPS 测试中，TLS 1.2、1.3 分别配合 h2 和 HTTP/1.1，四种组合都返回 200。两次 h2 请求均在服务端核对了 SETTINGS、窗口增量、流号 1 和伪头顺序 `msap`。
+- The example printed `demo-client`, `None` and `200`. Diagnostics describe the configuration, not the negotiated protocol. A local HTTPS server with certificate verification on the client confirmed all four TLS/HTTP combinations and checked the h2 settings, window increment, first stream ID and pseudo-header order.
+
+### 只填写部分字段 / Set a few fields
 
 将下列内容存为 `client.json`。此示例只用 TLS 1.3，支持 HTTP/2 和 HTTP/1.1。 / Save as `client.json`. This example requires TLS 1.3 and offers HTTP/2 and HTTP/1.1.
 
@@ -104,6 +195,8 @@ tp.disable()
 
 ## 配置参考 / Configuration reference
 
+[所有字段、默认值及限制 / All fields and defaults](JSON_FIELDS.md) · [HTTP/2 SETTINGS](JSON_FIELDS.md#settings) · [常见错误 / Common mistakes](JSON_FIELDS.md#mistakes)
+
 ### 配置怎样生效 / Runtime behavior
 
 省略 `base` 时，库读取 `TLS_DEFAULTS.json`，默认 TLS 1.2–1.3，优先协商 h2，其次 HTTP/1.1。省略的套件和密钥组会适配 TLS 范围；省略 `http2` 且未声明 h2 时，不加载 HTTP/2 参数。显式传入的冲突字段会报错。例如只用 TLS 1.3 时可直接写 `{"tls_min":"1.3"}`；如果还提供套件列表，该列表只能包含 TLS 1.3 适用的值。
@@ -150,6 +243,8 @@ tp.disable()
 
 ### TLS 与扩展字段
 
+[逐项默认值和可选值](JSON_FIELDS.md#tls) · [所有套件、组与签名名称](JSON_FIELDS.md#ids) · [扩展编号表](JSON_FIELDS.md#extension-ids)
+
 `cipher_suites`、`signature_algorithms`、`supported_groups`、`key_share_groups` 和 `certificate_compression` 支持十进制编号，也可以混用 [Schema](TLS_TEMPLATE.schema.json) 中列出的名称。名称区分大小写。TLS 1.2 套件可用 IANA 标准名称或 OpenSSL 短名，例如 `"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"`、`"ECDHE-RSA-AES128-GCM-SHA256"` 和 `49199` 等价。TLS 1.3 套件使用标准名称。组名也接受 `x25519`、`x448`、`secp256r1`、`prime256v1`、`secp384r1` 和 `secp521r1`，其中 `secp256r1` 和 `prime256v1` 都是 `P-256`。`[29, "X25519"]` 表示同一个组两次，会报错。不要直接填写站点的显示标签（如 `"brotli (2)"`）；请写 `"brotli"` 或 `2`。其他编号列表仍用整数。除原样保留的历史列表外，编号不能重复；长度可以重复。
 
 | 字段 | 作用、范围 |
@@ -184,7 +279,7 @@ tp.disable()
 
 | 字段 | 作用 |
 | --- | --- |
-| `settings` | 有序 `[[编号, 值], ...]`，编号为 1、2、3、4、5、6、8 或 9，不重复。`[]` 发送空 SETTINGS。编号 6 控制解压后的响应头列表上限，含每项 32 字节开销；本地最多接受 256 KiB，省略时沿用 h2 默认 64 KiB。发送值保持原样，见 [RFC 9113 §6.5.2](https://www.rfc-editor.org/rfc/rfc9113.html#section-6.5.2)。范围见 Schema。 |
+| `settings` | 有序 `[[编号, 值], ...]`，编号为 1、2、3、4、5、6、8 或 9，不重复。`[]` 发送空 SETTINGS。编号 6 控制解压后的响应头列表上限，含每项 32 字节开销；本地最多接受 256 KiB，省略时沿用 h2 默认 64 KiB。发送值保持原样，见 [RFC 9113 §6.5.2](https://www.rfc-editor.org/rfc/rfc9113.html#section-6.5.2)。各编号的含义和取值见 [SETTINGS 表](JSON_FIELDS.md#settings)。 |
 | `window_increment` | 连接级 WINDOW_UPDATE 增量，0–2147418112；0 不发。 |
 | `header_order` | `m` method、`a` authority、`s` scheme、`p` path，每个字母恰好一次。 |
 | `priority_weight`、`priority_exclusive` | 权重 1–256 或 `null`，独占标志为布尔。关闭权重时设独占为 false。 |
@@ -210,7 +305,7 @@ tp.disable()
 
 ## English
 
-[Back to README](../README.md#en-config) · [Python examples](#examples) · [Full chrome136](chrome136.json) · [All 55 templates](../src/tls_profile/TLS_TEMPLATES.json) · [Schema](TLS_TEMPLATE.schema.json) · [Example](TLS_TEMPLATE.json)
+[Back to README](../README.md#en-config) · [Standalone example](#standalone) · [Fields and values](JSON_FIELDS.md) · [Python examples](#examples) · [Full chrome136](chrome136.json) · [All 55 templates](../src/tls_profile/TLS_TEMPLATES.json) · [Schema](TLS_TEMPLATE.schema.json) · [Inherited example](TLS_TEMPLATE.json)
 
 Pass one non-empty JSON object to `tp.enable(config)`. A filename, JSON string or the entire catalog is not an input object. Use the [examples](#examples) above to load a file or the bundled settings.
 
@@ -227,6 +322,8 @@ Without `h2` in ALPN, omit `http2` or set it to `null` in either mode. Partial o
 
 ### TLS fields
 
+[Defaults and accepted values](JSON_FIELDS.md#tls) · [Names and IDs](JSON_FIELDS.md#ids) · [Extension IDs](JSON_FIELDS.md#extension-ids)
+
 For cipher suites, signature schemes, supported groups, key shares and certificate compression, mix decimal IDs with the exact case-sensitive names in the schema. For TLS 1.2, IANA names and OpenSSL short names are equivalent: `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`, `ECDHE-RSA-AES128-GCM-SHA256` and `49199` select the same suite. Use standard suite names for TLS 1.3. Groups also accept `x25519`, `x448`, `secp256r1`, `prime256v1`, `secp384r1` and `secp521r1`. Both `secp256r1` and `prime256v1` mean `P-256`. Aliases of the same ID count as duplicates. Use `"brotli"` or `2`, not the display label `"brotli (2)"`. Other IDs are integers. Cipher suites must cover all enabled TLS versions. Supply `key_share_groups` as an ordered subset of `supported_groups`. You may select shares from inherited or default groups without restating the groups. GREASE entries in the cipher and group vectors are independent of `grease_extensions`. `extension_order` prioritizes eligible extensions; it cannot create an extension.
 
 Set `padding_bytes` to `null` to omit padding, zero for an empty extension or 1–4096 for a payload. `alps` requires h2 and TLS 1.3. `ech_grease` is a placeholder, not encrypted SNI. Use `certificate_compression` with an ordered subset of 1 (zlib), 2 (Brotli), 3 (Zstd) with a matching v3 runtime, `[]` to disable, or `[65535]` for the historical placeholder. The runtime rejects unavailable algorithms. Extension 49 can enable TLS 1.3 post-handshake authentication; other opaque extensions require a matching historical policy or a preset that provides them. With TLS 1.2 only, inherited extensions 28, 34 and 49 are removed. Explicitly requesting them in a partial override raises `ValueError`. Extension 28 shares an ALPS slot that requires offering TLS 1.3 in this runtime.
@@ -234,6 +331,8 @@ Set `padding_bytes` to `null` to omit padding, zero for an empty extension or 1�
 Set `alpn` to `[]` to omit ALPN. Use `padding_bytes: "auto"` for dynamic RFC 7685 padding, and `permute_extensions: true` to reorder extensions per connection, retaining the order on a handshake retry. One leading GREASE share is allowed in addition to up to four real shares. The optional `grease_extension_lengths` array assigns 0 or 1 zero byte to each GREASE extension. `grease_version` defaults to `"auto"` (leading cipher). Use `null` to omit the marker or supply a GREASE ID. `ech_grease_size` is null for random sizing, or 186/218/250/282 bytes when enabled; the payload remains random. Keep historical vectors unchanged or replace them with supported values.
 
 ### HTTP/2 fields
+
+[HTTP/2 field reference](JSON_FIELDS.md#http2) · [SETTINGS limits](JSON_FIELDS.md#settings)
 
 For standalone configurations offering h2 and the 34 HTTP/2 presets, `http2.settings` is an ordered list of ID/value pairs. Setting 6 controls the decoded response header list limit, including 32 bytes per field. The local cap is 256 KiB; omitting setting 6 retains h2’s 64 KiB default. The advertised value stays unchanged.
 
