@@ -1,10 +1,10 @@
-# All fingerprints / 全部指纹：tls-profile 0.3.0
+# All fingerprints / 全部指纹：tls-profile 0.3.1
 
 [用法](../README.md#中文) · [Usage](../README.md#english) · [完整配置 / Templates](../src/tls_profile/TLS_TEMPLATES.json) · [JSON](profiles.json) · [CSV](profiles.csv)
 
-用 `tp.profile_info(profile)` 查询单个模板。下表展示 0.3.0 安装包内的参考值，不会发起网络请求。不同名称可能共用同一引擎。ALPN 列是模板声明的协议，实际使用的协议由双方协商；历史模板中的 SPDY 名称不表示本库能发送 SPDY 请求。
+用 `tp.profile_info(profile)` 查询单个模板。下表展示 0.3.1 安装包内的参考值，不会发起网络请求。不同名称可能共用同一引擎。ALPN 列是模板声明的协议，实际使用的协议由双方协商；历史模板中的 SPDY 名称不表示本库能发送 SPDY 请求。
 
-Use `tp.profile_info(profile)` to look up one profile locally. The tables show references bundled with 0.3.0. Different names may share an engine. The ALPN column lists advertised protocols, not the negotiated result. Historical SPDY entries do not imply SPDY transport support.
+Use `tp.profile_info(profile)` to look up one profile locally. The tables show references bundled with 0.3.1. Different names may share an engine. The ALPN column lists advertised protocols, not the negotiated result. Historical SPDY entries do not imply SPDY transport support.
 
 | 参考值 / Reference | 有值的模板数 / Profiles with a value | Python 字段 / Field |
 | --- | ---: | --- |

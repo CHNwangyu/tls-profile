@@ -423,8 +423,9 @@ def enable(
 ) -> str:
     """Patch Requests and return the selected profile name.
 
-    A mapping requires a fixed "base" and may narrow its "tls_min", "tls_max"
-    and "alpn". Optional ordered IANA lists set cipher_suites, supported_groups,
+    A non-empty mapping without "base" uses TLS_DEFAULTS.json and may
+    include a "name" (default "custom"). Supply "base" instead to inherit a
+    built-in profile. Ordered IANA lists set cipher_suites, supported_groups,
     key_share_groups, signature_algorithms and extension_order. Optional TLS
     extension controls and http2 settings use the same format as TLS_TEMPLATES.json.
     "random" selects once per call, skipping the previous JA4 baseline.
@@ -441,7 +442,7 @@ def enable(
         # Validate the native policy before replacing a working patch.
         from ._native_bridge import _validate_template
         _validate_template(config)
-        profile = config.base
+        profile = config.name
     elif not random_mode:
         profile = validate_profile(profile)
     with _LOCK:
@@ -473,7 +474,7 @@ def enable(
             raise RuntimeError("cannot replace TLS pools during an active request")
         _ACTIVE_PROFILE = profile
         _ACTIVE_CONFIG = config
-        _LAST_ENABLED_PROFILE = profile
+        _LAST_ENABLED_PROFILE = config.base if config is not None else profile
         _ACTIVE_TLS_ERROR_RETRY = tls_error_retry
         _ACTIVE_LEGACY_SERVER_CONNECT = legacy_server_connect
         _ACTIVE_UNSAFE_LEGACY_RENEGOTIATION = (

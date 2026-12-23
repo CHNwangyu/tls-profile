@@ -225,8 +225,10 @@ class HTTP2Connection(HTTPSConnection):
     ) -> None:
         self.tls_profile_name = tls_profile_name or "python_stock"
         ctx = kwargs.get("ssl_context")
-        settings = getattr(ctx, "tls_profile_http2", None)
-        if settings is None:
+        # An explicit None is an HTTP/1.1-only context, not a missing policy.
+        if hasattr(ctx, "tls_profile_http2"):
+            settings = ctx.tls_profile_http2
+        else:
             settings = _named_config(self.tls_profile_name).http2
         self._h2_profile = settings.as_transport() if settings else None
         self._http2_active = False

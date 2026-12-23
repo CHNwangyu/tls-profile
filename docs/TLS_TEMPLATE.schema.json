@@ -1,14 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "tls-profile enable(config) v3",
-  "description": "Use one object. Omit uncertain fields. Native capabilities and cross-field rules are checked by enable().",
+  "title": "tls-profile 0.3.1 enable(config)",
+  "description": "Use a non-empty object. Omit base for standalone TLS_DEFAULTS.json or supply a fixed profile to inherit. Native capabilities and cross-field rules are checked by enable().",
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
+      "not": {"anyOf": [{"$ref": "#/properties/base"}, {"pattern": "^[Rr][Aa][Nn][Dd][Oo][Mm]$"}]},
+      "description": "Standalone display label only. Default: custom. Built-in names are reserved (case-insensitive)."
+    },
     "base": {
       "type": "string",
       "enum": [ "360_11", "360_7_5", "android11_okhttp", "boringssl", "chrome110", "chrome120", "chrome136", "chrome150", "chrome158", "curl_openssl", "dotnet8_openssl", "edge101", "edge157", "edge99", "firefox120_auto", "firefox133", "firefox135", "firefox144", "firefox148", "gnutls", "go_net_http", "httpx_h1", "httpx_h2", "ios12_1", "ios13", "ios14", "ios_app13", "java17_jsse", "java8_jsse", "mbedtls", "mesh_android2", "mesh_ios2", "mms_ios", "node_h1", "node_h2", "okhttp4_android_10", "okhttp4_android_7", "okhttp4_android_8", "okhttp4_android_9", "openssl_1_0_2", "openssl_1_1_1", "python_stock", "requests_313", "rustls", "safari16_auto", "safari180_ios", "safari18_macos", "safari26_macos", "safari_ios26", "safari_ios_18_0", "safari_ios_26_0", "tor145", "windows_curl_schannel", "windows_dotnet_schannel", "wolfssl" ],
-      "description": "Fixed public profile; other keys inherit its values."
+      "description": "Optional fixed public profile. Do not combine with name."
     },
     "tls_min": {
       "type": "string",
@@ -19,7 +25,7 @@
       "enum": [ "1.2", "1.3" ]
     },
     "alpn": {
-      "description": "Use [] to omit ALPN and use HTTP/1.1, or an ordered subset of the base protocols. Narrowing a wider list to only h2 requires successful HTTP/2 negotiation.",
+      "description": "Use [] to omit ALPN and use HTTP/1.1, or order h2 and/or http/1.1. With base, use its supported protocols. Narrowing a wider list to only h2 requires successful HTTP/2 negotiation.",
       "anyOf": [
         {
           "type": "array",
@@ -32,7 +38,7 @@
           }
         },
         {
-          "description": "Unmodified historical vectors only on their own base.",
+          "description": "Historical vectors must match one native policy.",
           "enum": [
             [
               "spdy/2",
@@ -60,12 +66,14 @@
           "maxItems": 38,
           "uniqueItems": true,
           "items": {
-            "type": "integer",
-            "enum": [47, 53, 156, 157, 255, 2570, 4865, 4866, 4867, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 49161, 49162, 49171, 49172, 49187, 49188, 49191, 49192, 49195, 49196, 49199, 49200, 51914, 52392, 52393, 56026, 60138, 64250]
+            "anyOf": [
+              {"enum": [47, 53, 156, 157, 255, 2570, 4865, 4866, 4867, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 49161, 49162, 49171, 49172, 49187, 49188, 49191, 49192, 49195, 49196, 49199, 49200, 51914, 52392, 52393, 56026, 60138, 64250]},
+              {"enum": ["ECDHE-ECDSA-AES128-GCM-SHA256", "ECDHE-ECDSA-AES256-GCM-SHA384", "ECDHE-RSA-AES128-GCM-SHA256", "ECDHE-RSA-AES256-GCM-SHA384", "ECDHE-RSA-CHACHA20-POLY1305", "ECDHE-ECDSA-CHACHA20-POLY1305", "ECDHE-RSA-AES128-SHA", "ECDHE-RSA-AES256-SHA", "ECDHE-ECDSA-AES128-SHA", "ECDHE-ECDSA-AES256-SHA", "ECDHE-RSA-AES128-SHA256", "ECDHE-RSA-AES256-SHA384", "ECDHE-ECDSA-AES128-SHA256", "ECDHE-ECDSA-AES256-SHA384", "AES128-GCM-SHA256", "AES256-GCM-SHA384", "AES128-SHA", "AES256-SHA", "TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_AES_256_GCM_SHA384", "TLS_RSA_WITH_AES_128_CBC_SHA", "TLS_RSA_WITH_AES_256_CBC_SHA"]}
+            ]
           }
         },
         {
-          "description": "Unmodified historical vectors only on their own base.",
+          "description": "Historical vectors must match one native policy.",
           "enum": [
             [27242, 4865, 4866, 4867, 49195, 49199, 49196, 49200, 52393, 52392, 49171, 49172, 156, 157, 47, 53, 10],
             [49162, 49172, 57, 107, 53, 61, 49159, 49161, 49187, 49169, 49171, 49191, 51, 103, 50, 5, 4, 47, 60, 10],
@@ -103,12 +111,14 @@
           "maxItems": 29,
           "uniqueItems": true,
           "items": {
-            "type": "integer",
-            "enum": [23, 24, 25, 29, 30, 256, 257, 258, 259, 260, 2570, 4587, 4588, 4589, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250]
+            "anyOf": [
+              {"enum": [23, 24, 25, 29, 30, 256, 257, 258, 259, 260, 2570, 4587, 4588, 4589, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250]},
+              {"enum": ["X25519", "P-256", "P-384", "P-521", "X448", "SecP256r1MLKEM768", "X25519MLKEM768", "SecP384r1MLKEM1024", "ffdhe2048", "ffdhe3072", "ffdhe4096", "ffdhe6144", "ffdhe8192", "x25519", "x448", "secp256r1", "prime256v1", "secp384r1", "secp521r1"]}
+            ]
           }
         },
         {
-          "description": "Unmodified historical vectors only on their own base.",
+          "description": "Historical vectors must match one native policy.",
           "enum": [
             [23, 24, 25, 9, 10, 11, 12, 13, 14, 22],
             [25, 28, 24, 27, 23, 22, 26, 21, 20, 19, 18, 29, 30],
@@ -125,10 +135,12 @@
       "maxItems": 5,
       "uniqueItems": true,
       "items": {
-        "type": "integer",
-        "enum": [23, 24, 25, 29, 30, 256, 257, 258, 259, 260, 4587, 4588, 4589, 2570, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250]
+        "anyOf": [
+          {"enum": [23, 24, 25, 29, 30, 256, 257, 258, 259, 260, 4587, 4588, 4589, 2570, 6682, 10794, 14906, 19018, 23130, 27242, 31354, 35466, 39578, 43690, 47802, 51914, 56026, 60138, 64250]},
+          {"enum": ["X25519", "P-256", "P-384", "P-521", "X448", "SecP256r1MLKEM768", "X25519MLKEM768", "SecP384r1MLKEM1024", "ffdhe2048", "ffdhe3072", "ffdhe4096", "ffdhe6144", "ffdhe8192", "x25519", "x448", "secp256r1", "prime256v1", "secp384r1", "secp521r1"]}
+        ]
       },
-      "description": "Ordered subset of explicit supported_groups, up to four real shares and an optional leading GREASE ID. Empty only for TLS 1.2."
+      "description": "Ordered subset of supported_groups, up to four real shares and an optional leading GREASE ID. Empty only for TLS 1.2."
     },
     "signature_algorithms": {
       "anyOf": [
@@ -138,12 +150,14 @@
           "maxItems": 14,
           "uniqueItems": true,
           "items": {
-            "type": "integer",
-            "enum": [1025, 1027, 1281, 1283, 1537, 1539, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059]
+            "anyOf": [
+              {"enum": [1025, 1027, 1281, 1283, 1537, 1539, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059]},
+              {"enum": ["ecdsa_secp256r1_sha256", "ecdsa_secp384r1_sha384", "ecdsa_secp521r1_sha512", "rsa_pss_rsae_sha256", "rsa_pss_rsae_sha384", "rsa_pss_rsae_sha512", "ed25519", "ed448", "rsa_pss_pss_sha256", "rsa_pss_pss_sha384", "rsa_pss_pss_sha512", "rsa_pkcs1_sha256", "rsa_pkcs1_sha384", "rsa_pkcs1_sha512"]}
+            ]
           }
         },
         {
-          "description": "Unmodified historical vectors only on their own base.",
+          "description": "Historical vectors must match one native policy.",
           "enum": [
             [1027, 2052, 1025, 1283, 2053, 1281, 2054, 1537, 513],
             [1025, 1281, 513, 1027, 1283, 515, 1026, 514],
@@ -233,10 +247,10 @@
     },
     "certificate_compression": {
       "anyOf": [
-        {"type": "array", "maxItems": 3, "uniqueItems": true, "items": {"enum": [1, 2, 3]}},
+        {"type": "array", "maxItems": 3, "uniqueItems": true, "items": {"enum": [1, 2, 3, "zlib", "brotli", "zstd"]}},
         {"const": [65535]}
       ],
-      "description": "RFC 8879: ordered zlib, Brotli and Zstandard IDs supported by the runtime; [] off; [65535] placeholder."
+      "description": "RFC 8879: ordered zlib, Brotli and Zstandard IDs or names supported by the runtime; [] off; [65535] placeholder."
     },
     "padding_bytes": {
       "anyOf": [
@@ -275,7 +289,7 @@
         "type": "integer",
         "enum": [15, 17, 28, 34, 49, 50, 13172, 30031, 30032, 51764]
       },
-      "description": "A subset of the base extensions. ID 49 can also enable TLS 1.3 post-handshake authentication on other bases. No raw payloads."
+      "description": "Standalone: [] or [49], unless a complete fixed native policy matches. With base: a subset of its native extensions. ID 49 can also enable TLS 1.3 post-handshake authentication on other bases. In this runtime 28, 34 and 49 require TLS 1.3. No raw payloads."
     },
     "http2": {
       "type": [
@@ -498,13 +512,71 @@
           "priority_depends_on": {"const": 0}
         }
       },
-      "description": "Partial field overrides. Lists replace their previous values. Null only for bases without HTTP/2."
+      "description": "Partial field overrides. Lists replace their previous values. Null only without HTTP/2."
     }
   },
-  "required": [
-    "base"
-  ],
+  "minProperties": 1,
   "allOf": [
+    {
+      "if": {"required": ["base"]},
+      "then": {
+        "not": {"required": ["name"]}
+      },
+      "else": {
+        "anyOf": [
+          {
+            "description": "Independent settings, without historical vectors.",
+            "properties": {
+              "alpn": {"$ref": "#/properties/alpn/anyOf/0"},
+              "cipher_suites": {"$ref": "#/properties/cipher_suites/anyOf/0"},
+              "supported_groups": {"$ref": "#/properties/supported_groups/anyOf/0"},
+              "signature_algorithms": {"$ref": "#/properties/signature_algorithms/anyOf/0"},
+              "native_extensions": {"items": {"const": 49}},
+              "extension_order": {"items": {"not": {"enum": [15, 17, 28, 34, 50, 13172, 30031, 30032, 51764]}}}
+            }
+          },
+          {
+            "description": "An exported native policy. The runtime checks non-portable lists and TLS bounds against one catalog entry. Portable lists remain editable.",
+            "required": ["tls_min", "tls_max", "cipher_suites", "signature_algorithms", "supported_groups", "native_extensions"]
+          }
+        ],
+        "allOf": [
+          {
+            "if": {"required": ["alpn"], "properties": {"alpn": {"not": {"contains": {"const": "h2"}}}}},
+            "then": {"properties": {"http2": {"type": "null"}, "alps": {"type": "null"}}},
+            "else": {"properties": {"http2": {"type": "object"}}}
+          },
+          {
+            "if": {"required": ["tls_max"], "properties": {"tls_max": {"const": "1.2"}}},
+            "then": {
+              "properties": {
+                "key_share_groups": {"maxItems": 0},
+                "supported_groups": {"items": {"not": {"enum": [4587, 4588, 4589, "SecP256r1MLKEM768", "X25519MLKEM768", "SecP384r1MLKEM1024"]}}},
+                "native_extensions": {"items": {"not": {"enum": [28, 34, 49]}}},
+                "psk_key_exchange_modes": {"const": false},
+                "ech_grease": {"const": false},
+                "grease_version": {"enum": ["auto", null]},
+                "certificate_compression": {"maxItems": 0},
+                "alps": {"type": "null"}
+              }
+            },
+            "else": {"properties": {"key_share_groups": {"minItems": 1}}}
+          },
+          {
+            "if": {"required": ["tls_min"], "properties": {"tls_min": {"const": "1.3"}}},
+            "then": {"properties": {"renegotiation_info": {"const": false}}},
+            "else": {
+              "if": {"required": ["renegotiation_info"], "properties": {"renegotiation_info": {"const": false}}},
+              "then": {"required": ["cipher_suites"], "properties": {"cipher_suites": {"contains": {"const": 255}}}}
+            }
+          },
+          {
+            "if": {"required": ["ech_grease_size"], "properties": {"ech_grease_size": {"type": "integer"}}},
+            "then": {"required": ["ech_grease"], "properties": {"ech_grease": {"const": true}}}
+          }
+        ]
+      }
+    },
     {
       "if": {"required": ["ech_grease"], "properties": {"ech_grease": {"const": false}}},
       "then": {"properties": {"ech_grease_size": {"type": "null"}}}
@@ -517,11 +589,6 @@
       "then": {"properties": {"cipher_suites": {"contains": {"const": 255}}}}
     }
   ],
-  "dependentRequired": {
-    "key_share_groups": [
-      "supported_groups"
-    ]
-  },
   "if": {
     "properties": {
       "tls_max": {

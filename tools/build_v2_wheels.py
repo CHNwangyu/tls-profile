@@ -83,19 +83,6 @@ def _write_entry(archive: ZipFile, name: str, data: bytes) -> None:
     archive.writestr(info, data)
 
 
-def pypi_description(readme: str) -> str:
-    """PyPI strips HTML anchors and has no relative paths into the source tree."""
-    repo = "https://github.com/CHNwangyu/tls-profile"
-    def link(match: re.Match[str]) -> str:
-        target = match[1]
-        if target.startswith(("https://", "http://")):
-            return match[0]
-        if target.startswith("#"):
-            return f"]({repo}{target})"
-        return f"]({repo}/blob/main/{target})"
-    return re.sub(r"\]\(([^)]+)\)", link, re.sub(r'<a id="[^"]+"></a>\n\n?', "", readme))
-
-
 def build(platform: str, output: Path, *, from_installed: bool = False) -> Path:
     info = PLATFORMS[platform]
     version = _version()
@@ -124,7 +111,7 @@ def build(platform: str, output: Path, *, from_installed: bool = False) -> Path:
             if relative.parts[:-1] not in ((), ("transport",)):
                 continue
             if path.suffix != ".py" and relative.as_posix() not in {
-                "PROFILE_METADATA.json", "TLS_TEMPLATES.json", "COMPRESSION_LICENSES.txt", "PROFILES.txt"
+                "PROFILE_METADATA.json", "TLS_TEMPLATES.json", "TLS_DEFAULTS.json", "COMPRESSION_LICENSES.txt", "PROFILES.txt"
             }:
                 continue
             destination = package / relative
@@ -191,7 +178,7 @@ def build(platform: str, output: Path, *, from_installed: bool = False) -> Path:
 
         metadata_dir = stage / dist_info
         metadata_dir.mkdir()
-        readme = pypi_description((PROJECT / "README.md").read_text(encoding="utf-8"))
+        readme = (PROJECT / "PYPI.md").read_text(encoding="utf-8")
         licenses = ("LICENSE", "NOTICE", "licenses/CPython.txt", "licenses/urllib3.txt", "licenses/compression.txt")
         for name in licenses:
             dest = metadata_dir / "licenses" / name

@@ -1,4 +1,4 @@
-# tls-profile 0.3.0
+# tls-profile 0.3.1
 
 [中文](#中文) · [English](#english) · [55 个模板 / All profiles](#all-profiles) · [API](#api) · [Python 源码 / Source](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile) · [PyPI](https://pypi.org/project/tls-profile/)
 
@@ -38,10 +38,10 @@ The TLS handshake takes place before the client sends HTTP headers. A server may
 ### 2. 安装
 
 ```bash
-python -m pip install --upgrade "tls-profile==0.3.0"
+python -m pip install --upgrade "tls-profile==0.3.1"
 ```
 
-默认安装已包含 HTTP/2 支持。只有模板支持 `h2` 且服务端协商成功时，连接才会使用 HTTP/2。需要 SOCKS 代理时，运行 `python -m pip install -U "tls-profile[socks]==0.3.0"`。
+默认安装已包含 HTTP/2 支持。只有模板支持 `h2` 且服务端协商成功时，连接才会使用 HTTP/2。需要 SOCKS 代理时，运行 `python -m pip install -U "tls-profile[socks]==0.3.1"`。
 
 [Python 源码](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile)采用 [Apache-2.0](LICENSE) 许可。官方 wheel 包含运行所需的原生二进制组件，项目自有的原生修改保留专有许可。详见[组件和许可声明](NOTICE)与[本地开发说明](docs/DEVELOPMENT.md)。
 
@@ -123,28 +123,29 @@ with tp.Session("chrome136") as session:
 
 ### 5. 自定义配置
 
-把配置字典传给 `tp.enable(config)`。唯一必填字段 `base` 是一个[固定模板名](#all-profiles)。例如，基于 Chrome 136 模板，只在 ALPN 中声明 HTTP/1.1：
+把一个非空字典传给 `tp.enable(config)`。**省略 `base` 就是独立配置**，未填写的字段使用[通用默认值](src/tls_profile/TLS_DEFAULTS.json)。例如，下面的请求只用 TLS 1.3，允许协商 HTTP/2 或 HTTP/1.1：
 
 ```python
 import requests
 import tls_profile as tp
 
-config = {"base": "chrome136", "alpn": ["http/1.1"]}
+config = {"name": "my-client", "tls_min": "1.3", "alpn": ["h2", "http/1.1"]}
 tp.enable(config)
 print(tp.diagnostics()["custom_config"])
 print(requests.get("https://example.com/", timeout=10).status_code)
 tp.disable()
 ```
 
-从文件加载时，用 `json.load(f)` 读取 UTF-8 JSON，传入解析后的字典。也可以直接从安装包取一份完整模板：
+`name` 是可选标签，默认为 `"custom"`。如果希望继承[固定模板](#all-profiles)，改用 `{"base": "chrome136", "alpn": ["http/1.1"]}`，不再填写 `name`。切换名称前先调用 `tp.disable()`。
+
+从外部文件加载时，用 `json.load(f)` 读取 UTF-8 JSON，传入解析后的字典。也可以直接从安装包读取完整的独立配置：
 
 ```python
 import json
 from importlib.resources import files
 import tls_profile as tp
 
-catalog = json.loads(files(tp).joinpath("TLS_TEMPLATES.json").read_text(encoding="utf-8"))
-config = catalog["chrome136"]
+config = json.loads(files(tp).joinpath("TLS_DEFAULTS.json").read_text(encoding="utf-8"))
 tp.enable(config)
 print(tp.diagnostics()["active_profile"])
 tp.disable()
@@ -152,12 +153,12 @@ tp.disable()
 
 | 可配置项 | 常用字段 |
 | --- | --- |
-| TLS 版本与协议 | `tls_min`、`tls_max`、`alpn` 只能在基础模板范围内收窄。 |
+| TLS 版本与协议 | 独立模式支持 TLS 1.2/1.3，`alpn` 可选 `h2`、`http/1.1` 或空列表。继承模式只能收窄范围。 |
 | 算法与顺序 | `cipher_suites`、`supported_groups`、`key_share_groups`、`signature_algorithms` |
 | 扩展 | `extension_order`、`permute_extensions`、`padding_bytes`、`certificate_compression` |
 | HTTP/2 | 支持 h2 的模板可设置 `http2.settings`、`window_increment`、`header_order`、`initial_stream_id` 等子字段。 |
 
-省略的字段沿用基础模板的设置，`http2` 子字段逐项合并，数组整体替换。收窄协议范围后，不再适用的继承项会自动停用。未知字段或不兼容的组合会抛出 `ValueError`。`custom_config` 只显示配置的基础名称、TLS 范围及 ALPN；实际协商结果取决于连接。
+`http2` 子字段逐项合并，数组整体替换。未知字段或冲突组合会抛出 `ValueError`。独立模式下 `diagnostics()["custom_config"]["base"]` 为 `None`。55 份完整内置 JSON 也可删除 `base` 后加载；套件、签名、支持组、密钥共享和证书压缩可以混用名称与编号。保留的历史列表和专用扩展必须来自同一原生策略，详见[字段说明](docs/TLS_TEMPLATE.md)。
 
 [字段说明](docs/TLS_TEMPLATE.md) · [完整 chrome136](docs/chrome136.json) · [自定义 JSON 示例](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [全部模板 JSON](src/tls_profile/TLS_TEMPLATES.json)
 
@@ -240,10 +241,10 @@ On CentOS 7 and Ubuntu 18.04, use a supported Python with working SSL and pip 20
 ### 2. Install
 
 ```bash
-python -m pip install --upgrade "tls-profile==0.3.0"
+python -m pip install --upgrade "tls-profile==0.3.1"
 ```
 
-HTTP/2 support is included. A connection uses HTTP/2 only if the profile supports `h2` and the server negotiates it. For SOCKS support, use `python -m pip install -U "tls-profile[socks]==0.3.0"`.
+HTTP/2 support is included. A connection uses HTTP/2 only if the profile supports `h2` and the server negotiates it. For SOCKS support, use `python -m pip install -U "tls-profile[socks]==0.3.1"`.
 
 The project’s [Python source](https://github.com/CHNwangyu/tls-profile/tree/main/src/tls_profile) is licensed under [Apache-2.0](LICENSE). Official wheels include the required native binaries. Project-specific native modifications remain proprietary. See [component notices](NOTICE) and [local development](docs/DEVELOPMENT.md#english).
 
@@ -325,28 +326,29 @@ All 55 profiles have [header examples](docs/header_examples.json). Of these, 39 
 
 ### 5. Custom configuration
 
-Pass a dictionary to `tp.enable(config)`. Only `base` is required. Choose a [fixed profile name](#all-profiles). For example, use the Chrome 136 profile but offer only HTTP/1.1 through ALPN:
+Pass one non-empty dictionary to `tp.enable(config)`. **Omit `base` for a standalone configuration.** Unspecified fields use the [documented defaults](src/tls_profile/TLS_DEFAULTS.json). This example requires TLS 1.3 and offers HTTP/2 and HTTP/1.1:
 
 ```python
 import requests
 import tls_profile as tp
 
-config = {"base": "chrome136", "alpn": ["http/1.1"]}
+config = {"name": "my-client", "tls_min": "1.3", "alpn": ["h2", "http/1.1"]}
 tp.enable(config)
 print(tp.diagnostics()["custom_config"])
 print(requests.get("https://example.com/", timeout=10).status_code)
 tp.disable()
 ```
 
-For a local UTF-8 JSON file, pass the dictionary returned by `json.load(f)`. You can also load a complete profile from the installed package:
+The optional `name` label defaults to `"custom"`. To inherit a [fixed profile](#all-profiles), use `{"base": "chrome136", "alpn": ["http/1.1"]}` instead, omitting `name`. Call `tp.disable()` before changing names.
+
+For a UTF-8 JSON file, pass the dictionary returned by `json.load(f)`. You can also load the complete standalone configuration from the installed package:
 
 ```python
 import json
 from importlib.resources import files
 import tls_profile as tp
 
-catalog = json.loads(files(tp).joinpath("TLS_TEMPLATES.json").read_text(encoding="utf-8"))
-config = catalog["chrome136"]
+config = json.loads(files(tp).joinpath("TLS_DEFAULTS.json").read_text(encoding="utf-8"))
 tp.enable(config)
 print(tp.diagnostics()["active_profile"])
 tp.disable()
@@ -354,12 +356,12 @@ tp.disable()
 
 | Setting | Common fields |
 | --- | --- |
-| TLS versions and protocols | `tls_min`, `tls_max` and `alpn` can narrow the range of the base profile. |
+| TLS versions and protocols | Standalone: TLS 1.2/1.3, `alpn` with `h2`, `http/1.1` or an empty list. With `base`, narrow its range only. |
 | Algorithms and order | `cipher_suites`, `supported_groups`, `key_share_groups`, `signature_algorithms` |
 | Extensions | `extension_order`, `permute_extensions`, `padding_bytes`, `certificate_compression` |
 | HTTP/2 | On h2 profiles, set `settings`, `window_increment`, `header_order` or `initial_stream_id` inside `http2`. |
 
-Omitted fields inherit their values from the base. Each `http2` field is merged separately. A supplied array replaces the entire list. Narrowing the protocol range disables incompatible inherited options. Unknown fields and incompatible combinations raise `ValueError`. `custom_config` reports the configured base, TLS bounds and ALPN list. Negotiated values depend on the connection.
+Each `http2` field merges separately. Arrays replace entire lists. Unknown fields and incompatible combinations raise `ValueError`. In standalone mode, `diagnostics()["custom_config"]["base"]` is `None`. All 55 complete exports also load without `base`. The five algorithm lists accept names and IDs. Retained historical lists and opaque extensions must come from the same native policy; see the [field guide](docs/TLS_TEMPLATE.md#english).
 
 [Field guide](docs/TLS_TEMPLATE.md#english) · [Full chrome136](docs/chrome136.json) · [Custom JSON example](docs/TLS_TEMPLATE.json) · [JSON Schema](docs/TLS_TEMPLATE.schema.json) · [All templates](src/tls_profile/TLS_TEMPLATES.json)
 
@@ -417,11 +419,11 @@ Pass `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `timeout`, `
 <a id="migration"></a>
 <a id="api"></a>
 
-## API · 0.3.0
+## API · 0.3.1
 
 | 入口 / Entry point | 中文 | English |
 | --- | --- | --- |
-| `tp.enable(profile)` | 全局启用，返回实际基础模板名 | Enable globally and return the selected base name. |
+| `tp.enable(profile)` | 全局启用，返回模板名或独立配置标签 | Enable globally and return the selected profile name or standalone label. |
 | `tp.disable()` | 移除全局补丁 | Remove the global patch. |
 | `tp.recommended_headers(profile)` | 生成推荐请求头和可用的 UA | Build a header dictionary with a UA when available. |
 | `tp.Session(profile)` | 创建独立会话 | Create an independent `requests` session. |
@@ -469,7 +471,7 @@ With both options set to `False`, tls-profile leaves the TLS library’s safegua
 
 <a id="all-profiles"></a>
 
-## 全部 55 个指纹 / All 55 profiles · 0.3.0
+## 全部 55 个指纹 / All 55 profiles · 0.3.1
 
 将下列名称传给 `enable()`、`Session()` 或 `Adapter()`。`_auto` 是固定名称的一部分，不会自动检测浏览器。使用 `httpx_h1` 和 `httpx_h2` 无需安装 HTTPX。
 

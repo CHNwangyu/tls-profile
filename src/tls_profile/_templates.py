@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
@@ -135,7 +136,9 @@ def _http2(base, override):
 
 
 class _TLSConfig(NamedTuple):
-    base: str
+    base: str | None
+    name: str
+    native_profile: str | None
     tls_min: int
     tls_max: int
     alpn: tuple[str, ...]
@@ -169,18 +172,81 @@ _TLS12_CIPHERS = {
     156: "AES128-GCM-SHA256", 157: "AES256-GCM-SHA384", 47: "AES128-SHA", 53: "AES256-SHA",
 }
 _TLS13_CIPHERS = {4865, 4866, 4867}
+_TLS13_ONLY_GROUPS = {4587, 4588, 4589}
 _GROUP_NAMES = {
     29: "X25519", 23: "P-256", 24: "P-384", 25: "P-521", 30: "X448",
     4587: "SecP256r1MLKEM768", 4588: "X25519MLKEM768", 4589: "SecP384r1MLKEM1024",
     256: "ffdhe2048", 257: "ffdhe3072", 258: "ffdhe4096", 259: "ffdhe6144", 260: "ffdhe8192",
 }
-_SIGNATURE_IDS = {1027, 1283, 1539, 2052, 2053, 2054, 2055, 2056, 2057,
-                  2058, 2059, 1025, 1281, 1537}
+_SIGNATURE_NAMES = {
+    1027: "ecdsa_secp256r1_sha256", 1283: "ecdsa_secp384r1_sha384", 1539: "ecdsa_secp521r1_sha512",
+    2052: "rsa_pss_rsae_sha256", 2053: "rsa_pss_rsae_sha384", 2054: "rsa_pss_rsae_sha512",
+    2055: "ed25519", 2056: "ed448", 2057: "rsa_pss_pss_sha256", 2058: "rsa_pss_pss_sha384",
+    2059: "rsa_pss_pss_sha512", 1025: "rsa_pkcs1_sha256", 1281: "rsa_pkcs1_sha384", 1537: "rsa_pkcs1_sha512",
+}
+_SIGNATURE_IDS = set(_SIGNATURE_NAMES)
+_CIPHER_NAMES = {
+    **_TLS12_CIPHERS, 4865: "TLS_AES_128_GCM_SHA256", 4866: "TLS_AES_256_GCM_SHA384",
+    4867: "TLS_CHACHA20_POLY1305_SHA256",
+}
+_VECTOR_NAMES = {
+    "cipher_suites": _CIPHER_NAMES, "supported_groups": _GROUP_NAMES, "key_share_groups": _GROUP_NAMES,
+    "signature_algorithms": _SIGNATURE_NAMES, "certificate_compression": {1: "zlib", 2: "brotli", 3: "zstd"},
+}
+_VECTOR_IDS = {key: {name: i for i, name in names.items()} for key, names in _VECTOR_NAMES.items()}
+# Accepted input spellings only. The native API still gets the same vetted IDs.
+_VECTOR_IDS["cipher_suites"].update({
+    "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256": 49195,
+    "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384": 49196,
+    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256": 49199,
+    "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384": 49200,
+    "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256": 52392,
+    "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256": 52393,
+    "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA": 49171,
+    "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA": 49172,
+    "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA": 49161,
+    "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA": 49162,
+    "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256": 49191,
+    "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384": 49192,
+    "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256": 49187,
+    "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384": 49188,
+    "TLS_RSA_WITH_AES_128_GCM_SHA256": 156,
+    "TLS_RSA_WITH_AES_256_GCM_SHA384": 157,
+    "TLS_RSA_WITH_AES_128_CBC_SHA": 47,
+    "TLS_RSA_WITH_AES_256_CBC_SHA": 53,
+})
+for _key in ("supported_groups", "key_share_groups"):
+    _VECTOR_IDS[_key].update({
+        "x25519": 29, "x448": 30, "secp256r1": 23, "prime256v1": 23,
+        "secp384r1": 24, "secp521r1": 25,
+    })
+
+
+def _normalize_vectors(options):
+    # Normalize before looking up historical vectors or comparing overrides.
+    # Never pass arbitrary strings to the native cipher/group parsers.
+    for key, names in _VECTOR_IDS.items():
+        values = options.get(key)
+        if not isinstance(values, list) or len(values) > 128:
+            continue
+        result = []
+        for pos, value in enumerate(values):
+            if isinstance(value, str):
+                if value not in names:
+                    raise ValueError(f"unsupported {key}[{pos}] name: {value!r}")
+                value = names[value]
+            result.append(value)
+        options[key] = result
+
+
 _GREASE = frozenset(range(0x0a0a, 0xfb00, 0x1010))
 _FLAGS = ("extended_master_secret", "encrypt_then_mac", "renegotiation_info",
           "session_ticket", "psk_key_exchange_modes", "signed_certificate_timestamp",
           "status_request", "certificate_compression", "ech_grease")
 _NATIVE_IDS = {15, 17, 28, 34, 49, 50, 13172, 30031, 30032, 51764}
+# 28 occupies the native ALPS slot, which is emitted only when offering TLS 1.3.
+# 34 (delegated credentials) and 49 (post-handshake auth) also need TLS 1.3.
+_NATIVE_NEEDS_TLS13 = {28, 34, 49}
 _EXTENSION_IDS = {0, 5, 10, 11, 13, 16, 18, 21, 22, 23, 27, 35, 43, 45, 51,
                   17513, 17613, 65037, 65281} | _NATIVE_IDS | _GREASE
 _HELLO_FIELDS = {
@@ -202,23 +268,87 @@ def _ids(data, key, base, *, empty=False):
         _int(value, f"{key}[{i}]")
     # Native historical lists may include old, non-negotiable wire IDs, or a
     # repeated signature. Only the complete, unchanged vector can retain them.
-    if values != base[key]:
+    if base is None or values != base[key]:
         for i, value in enumerate(values):
             if value not in _HELLO_FIELDS[key]:
-                raise ValueError(f"unsupported {key}[{i}]: {value}; only the original list can retain legacy IDs")
+                hint = "; only the original list can retain legacy IDs" if base is not None else ""
+                raise ValueError(f"unsupported {key}[{i}]: {value}{hint}")
         if len(set(values)) != len(values):
             raise ValueError(f"{key} must not contain duplicates")
     return tuple(values)
 
 
+@lru_cache(maxsize=1)
+def _standalone_defaults():
+    path = Path(__file__).with_name("TLS_DEFAULTS.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _standalone_name(value):
+    from .profiles import _profile_engines
+
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", value):
+        raise ValueError("name must start with a letter or digit and use 1–64 ASCII letters, digits, ._-")
+    if value.lower() == "random" or value.lower() in _profile_engines():
+        raise ValueError("name is reserved for a built-in profile or random selection")
+    return value
+
+
+_POLICY_FIELDS = ("tls_min", "tls_max", "cipher_suites", "signature_algorithms",
+                  "supported_groups", "native_extensions")
+
+
+def _historical_policy(options):
+    """Only fixed vectors need a common native policy.
+
+    Match the TLS bounds and the non-portable lists together. Ordinary lists
+    are explicit overrides, just as they are for an inherited configuration.
+    A key share is never an opaque vector; validate it against the final groups.
+    """
+    if not all(key in options for key in _POLICY_FIELDS):
+        return None
+    fixed = []
+    for key in _POLICY_FIELDS[2:]:
+        values = options[key]
+        if not isinstance(values, list) or len(values) > 128 or any(type(i) is not int for i in values):
+            return None
+        allowed = {49} if key == "native_extensions" else _HELLO_FIELDS[key]
+        if len(set(values)) != len(values) or set(values) - allowed:
+            fixed.append(key)
+    if not fixed:
+        return None
+    required = ("tls_min", "tls_max", *fixed)
+    matches = [row for row in _templates().values()
+               if all(row[key] == options[key] for key in required)]
+    if not matches:
+        raise ValueError("no matching native policy for historical fields: " + ", ".join(fixed))
+    # Prefer the full export before considering any edited portable lists.
+    return max(matches, key=lambda row: (
+        sum(row[key] == options[key] for key in _POLICY_FIELDS),
+        row["alpn"] == options.get("alpn"),
+        row["extension_order"] == options.get("extension_order"),
+    ))
+
 
 def _parse_config(config: Mapping[str, object]) -> _TLSConfig:
     from .profiles import validate_profile
+
     options = dict(config)
-    if not isinstance(options.get("base"), str):
-        raise ValueError("TLS config requires a non-empty 'base' profile name")
-    name = validate_profile(options["base"])
-    base = _templates()[name]
+    if not options:
+        raise ValueError("TLS config must be a non-empty object")
+    _normalize_vectors(options)
+    standalone = "base" not in options
+    if standalone:
+        name = _standalone_name(options.pop("name", "custom"))
+        base = _standalone_defaults()
+        policy = _historical_policy(options)
+    else:
+        if "name" in options:
+            raise ValueError("name is only valid without base")
+        if not isinstance(options["base"], str):
+            raise ValueError("base must be a non-empty profile name")
+        name = validate_profile(options["base"])
+        base = policy = _templates()[name]
     data = _overlay(base, options, "TLS config")
     low, high = data["tls_min"], data["tls_max"]
     for field in ("tls_min", "tls_max"):
@@ -230,72 +360,99 @@ def _parse_config(config: Mapping[str, object]) -> _TLSConfig:
     protocols = data["alpn"]
     if not isinstance(protocols, list) or any(type(x) is not str for x in protocols):
         raise ValueError("alpn must be a list of strings")
-    if protocols != base["alpn"] and (len(set(protocols)) != len(protocols)
+    historical_alpn = policy is not None and protocols == policy["alpn"]
+    if not historical_alpn and (len(set(protocols)) != len(protocols)
             or not set(protocols) <= set(base["alpn"]) & {"h2", "http/1.1"}):
         raise ValueError(f"alpn requires a subset of the HTTP protocols in {name!r}")
 
+    if standalone:
+        # Adapt omitted defaults only. Explicit values must agree with the range.
+        if "cipher_suites" not in options:
+            data["cipher_suites"] = [c for c in base["cipher_suites"]
+                                     if (tls12 and c in _TLS12_CIPHERS)
+                                     or (tls13 and c in _TLS13_CIPHERS)]
+
+    def ids(key, *, empty=False):
+        return _ids(data, key, policy, empty=empty)
+
     def changed(key):
-        return data[key] != base[key]
+        return policy is None or data[key] != policy[key]
 
     # A complete catalog copy is editable: untouched defaults are inherited
     # when the TLS range or ALPN is narrowed. In a partial override, fields
     # the caller actually supplied must not disappear just because they happen
     # to have the same value as the base.
-    complete = options.keys() == base.keys()
+    complete = not standalone and options.keys() == base.keys()
 
     def explicit(key):
         return key in options and (not complete or changed(key))
 
-    ciphers = _ids(data, "cipher_suites", base)
-    sigs = _ids(data, "signature_algorithms", base)
-    groups = _ids(data, "supported_groups", base)
-    order = _ids(data, "extension_order", base)
+    ciphers = ids("cipher_suites")
+    sigs = ids("signature_algorithms")
+    groups = ids("supported_groups")
+    order = ids("extension_order")
     narrowed = changed("tls_min") or changed("tls_max")
-    if changed("cipher_suites") or (narrowed and explicit("cipher_suites")):
+    check_ciphers = changed("cipher_suites")
+    check_sigs = changed("signature_algorithms")
+    check_groups = changed("supported_groups")
+    if check_ciphers or (narrowed and explicit("cipher_suites")):
         if tls12 != any(c in _TLS12_CIPHERS for c in ciphers):
             raise ValueError("cipher_suites must match the enabled TLS 1.2 range")
         if tls13 != any(c in _TLS13_CIPHERS for c in ciphers):
             raise ValueError("cipher_suites must match the enabled TLS 1.3 range")
         if 255 in ciphers and not tls12:
             raise ValueError("cipher_suites: SCSV requires TLS 1.2")
-    if changed("signature_algorithms") and tls13 and not set(sigs) - {1025, 1281, 1537}:
+    if check_sigs and tls13 and not set(sigs) - {1025, 1281, 1537}:
         raise ValueError("signature_algorithms lacks a TLS 1.3 signature scheme")
-    if tls12 and changed("cipher_suites") and changed("signature_algorithms"):
+    if tls12 and check_ciphers and check_sigs:
         ec_sigs = {1027, 1283, 1539, 2055, 2056}
         if not any(("ECDSA" in _TLS12_CIPHERS[c]) == (v in ec_sigs)
                    for c in ciphers if c in _TLS12_CIPHERS for v in sigs):
             raise ValueError("signature_algorithms cannot authenticate the TLS 1.2 cipher_suites")
-    if changed("supported_groups"):
+    if check_groups:
         usable = set(groups) - _GREASE
         if not usable or (tls12 and not usable.intersection({23, 24, 25, 29, 30})):
             raise ValueError("supported_groups requires a usable group for each enabled TLS version")
-        if "key_share_groups" not in options:
+    if "key_share_groups" not in options:
+        if not tls13 or (check_groups and "supported_groups" in options):
             data["key_share_groups"] = []
-    if not tls13 and explicit("supported_groups") and set(groups) & {4587, 4588, 4589}:
-        raise ValueError("supported_groups includes a TLS 1.3-only group")
-    shares = _ids(data, "key_share_groups", base, empty=True)
-    if "key_share_groups" in options:
-        if not tls13 and shares and explicit("key_share_groups"):
+        elif policy is not None:
+            data["key_share_groups"] = policy["key_share_groups"]
+    shares = ids("key_share_groups", empty=True)
+    if not tls13:
+        # The native profile can still contain TLS 1.3 groups after narrowing.
+        # Remove inherited defaults, but do not silently discard caller input.
+        if _TLS13_ONLY_GROUPS.intersection(groups):
+            if explicit("supported_groups"):
+                raise ValueError("supported_groups includes a TLS 1.3-only group")
+            groups = tuple(g for g in groups if g not in _TLS13_ONLY_GROUPS)
+            check_groups = True
+        if shares and explicit("key_share_groups"):
             raise ValueError("key_share_groups requires TLS 1.3")
-        if tls13 and not shares:
+        shares = ()
+    elif "key_share_groups" in options:
+        if not shares:
             raise ValueError("key_share_groups cannot be empty for TLS 1.3")
         marker = bool(shares and shares[0] in _GREASE)
         if (marker and len(shares) == 1) or any(g in _GREASE for g in shares[1:]):
             raise ValueError("key_share_groups allows one leading GREASE ID followed by real shares")
-        if len(shares) - marker > 4 or (shares and ("supported_groups" not in options
-                or tuple(g for g in groups if g in shares) != shares)):
-            raise ValueError("key_share_groups must be an ordered subset of explicit supported_groups (max 4)")
-    if changed("key_share_groups") and set(groups) - _GROUP_NAMES.keys() - _GREASE:
+        if len(shares) - marker > 4 or tuple(g for g in groups if g in shares) != shares:
+            raise ValueError("key_share_groups must be an ordered subset of supported_groups (max 4)")
+    native_groups = bool(set(groups) - _GROUP_NAMES.keys() - _GREASE)
+    if tls13 and native_groups and changed("key_share_groups"):
         raise ValueError("key_share_groups requires supported_groups with negotiable IDs")
+    # The compiled group string can predate an updated JSON share list. Pass
+    # every portable TLS 1.3 group policy, including unchanged catalog rows.
+    explicit_groups = check_groups or (tls13 and not native_groups)
     for flag in _FLAGS:
         if flag != "certificate_compression":
             _bool(data[flag], flag)
-    compression = _ids(data, "certificate_compression", base, empty=True)
+    compression = ids("certificate_compression", empty=True)
     if 65535 in compression and len(compression) > 1:
         raise ValueError("certificate_compression cannot combine the placeholder with real algorithms")
     if not tls13 or compression == (65535,):
         compression = ()
-    formats = _ids(data, "point_formats", base)
+    formats = ids("point_formats")
     if 0 not in formats:
         raise ValueError("point_formats must include uncompressed (0)")
     padding = data["padding_bytes"]
@@ -304,17 +461,21 @@ def _parse_config(config: Mapping[str, object]) -> _TLSConfig:
         padding = None
     if padding is not None:
         _int(padding, "padding_bytes", 0, 4096)
-    extras = _ids(data, "native_extensions", base, empty=True)
+    extras = ids("native_extensions", empty=True)
     # New requests for PHA use OpenSSL's standard extension and state machine.
     # Historical bases retain their native slot and original wire semantics.
-    pha = 49 in extras and 49 not in base["native_extensions"]
+    available_extras = set(policy["native_extensions"]) if policy else set()
+    if not tls13:
+        incompatible = _NATIVE_NEEDS_TLS13.intersection(extras)
+        if incompatible and explicit("native_extensions"):
+            raise ValueError(f"native_extensions {sorted(incompatible)} require TLS 1.3 in this runtime")
+        extras = tuple(n for n in extras if n not in _NATIVE_NEEDS_TLS13)
+    pha = 49 in extras and 49 not in available_extras
     if pha:
-        if not tls13:
-            raise ValueError("native_extensions: post-handshake authentication (49) requires TLS 1.3")
         extras = tuple(n for n in extras if n != 49)
-    if not set(extras) <= set(base["native_extensions"]):
-        raise ValueError(f"native_extensions must be supplied by {name!r}")
-    grease = _ids(data, "grease_extensions", base, empty=True)
+    if not set(extras) <= available_extras:
+        raise ValueError("native_extensions other than 49 require a matching native policy")
+    grease = ids("grease_extensions", empty=True)
     if len(grease) + len(set(extras) - {34, 28, 51764}) > 2:
         raise ValueError("grease_extensions and native_extensions exceed two native slots")
     lengths = data["grease_extension_lengths"]
@@ -353,22 +514,26 @@ def _parse_config(config: Mapping[str, object]) -> _TLSConfig:
         raise ValueError("TLS 1.2 requires renegotiation_info or SCSV (255)")
     # Priority is independent of enablement. An optional extension may
     # remain in the order when disabled, but opaque IDs must exist on this base.
-    invalid = (set(order) & _NATIVE_IDS) - set(base["native_extensions"]) - {49}
+    invalid = (set(order) & _NATIVE_IDS) - available_extras - {49}
     if invalid:
         raise ValueError(f"extension_order references unsupported native extensions: {sorted(invalid)}")
-    h2 = _http2(base["http2"], data["http2"])
-    if h2 is not None and "h2" not in protocols and "http2" in options:
-        # Older complete copies may omit newly introduced optional fields.
-        if not complete or h2 != _http2(base["http2"], {}):
-            raise ValueError("http2 settings require h2 in alpn")
+    if "h2" in protocols:
+        h2 = _http2(base["http2"], data["http2"])
+    else:
+        if options.get("http2") is not None:
+            # A full preset copy may still contain the unmodified h2 defaults.
+            if not complete or _http2(base["http2"], data["http2"]) != _http2(base["http2"], {}):
+                raise ValueError("http2 settings require h2 in alpn")
+        h2 = None
     flags = sum(1 << i for i, key in enumerate(_FLAGS) if data[key])
     # Unmodified vectors use the native policy including historical wire-only
     # IDs. Explicit replacements are checked and also restrict negotiation.
     return _TLSConfig(
-        name, 0x303 if tls12 else 0x304, 0x304 if tls13 else 0x303, tuple(protocols),
-        ciphers if changed("cipher_suites") else (),
-        sigs if changed("signature_algorithms") else (),
-        groups if changed("supported_groups") or changed("key_share_groups") else (),
+        None if standalone else name, name, policy["base"] if policy else None,
+        0x303 if tls12 else 0x304, 0x304 if tls13 else 0x303, tuple(protocols),
+        ciphers if check_ciphers else (),
+        sigs if check_sigs else (),
+        groups if explicit_groups else (),
         shares, order, (flags, 65535 if padding is None else padding, alps or 0),
         formats, grease, extras, h2, auto_pad, version, lengths, compression, pha, ech_size or 0, permute,
     )

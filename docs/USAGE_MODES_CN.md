@@ -1,4 +1,4 @@
-# tls-profile 0.3.0 实际使用方法
+# tls-profile 0.3.1 实际使用方法
 
 ## 方法 1：保留原有 `requests` 调用
 
@@ -21,13 +21,13 @@ tp.disable()
 
 ### 自定义 TLS 模板
 
-只有 `tp.enable(config)` 接受配置字典，返回值为基础模板名。只填 `base` 即可继承全部设置。下面的例子只使用 TLS 1.3，指定两个密码套件，并从三个支持的组中选择两个用于首次密钥共享：
+只有 `tp.enable(config)` 接受非空配置字典。省略 `base` 使用独立配置，返回可选标签 `name`（默认为 `custom`）。要继承模板，传入 `{"base":"chrome136"}` 或加上覆盖字段，返回基础模板名。`base` 和 `name` 不能同时填写。下面的例子只使用 TLS 1.3，指定两个密码套件，并从三个支持的组中选择两个用于首次密钥共享：
 
 ```python
 import tls_profile as tp
 
 config = {
-    "base": "chrome136",
+    "name": "my-client",
     "tls_min": "1.3",
     "cipher_suites": [4865, 4866],
     "supported_groups": [29, 23, 24],
@@ -38,9 +38,9 @@ print(tp.diagnostics()["active_profile"])
 tp.disable()
 ```
 
-配置字典支持 28 个顶层字段，其中 `http2` 包含 9 个子字段。`tp.profile_info(profile)` 始终返回基础模板的参考值。要查看当前启用的配置摘要，请用 `tp.diagnostics()["custom_config"]`。
+独立配置支持 27 个传输字段和可选标签 `name`，其中 `http2` 包含 9 个子字段。缺省值见包内 `TLS_DEFAULTS.json`。套件、签名、支持组、密钥共享和证书压缩可以混用名称与编号，例如 `{"supported_groups":["X25519",23],"certificate_compression":["brotli",1]}`。支持的名称见 JSON Schema；名称区分大小写，同一编号不能重复。从文件读取时用 `json.load(f)` 解析 UTF-8 JSON，再传入字典。`tp.profile_info(profile)` 始终返回基础模板的参考值。要查看当前启用的配置摘要，请用 `tp.diagnostics()["custom_config"]`。
 
-安装包内含 `TLS_TEMPLATE.schema.json`、`TLS_TEMPLATE.json` 和 `chrome136.json`。也可以从 `TLS_TEMPLATES.json` 中读取任意一个完整模板：
+安装包内含 `TLS_DEFAULTS.json`、`TLS_TEMPLATE.schema.json`、`TLS_TEMPLATE.json` 和 `chrome136.json`。也可以从 `TLS_TEMPLATES.json` 中读取任意一个完整模板：
 
 ```python
 import json
@@ -197,7 +197,7 @@ print(state["native_profile_control"])
 
 - `patched` 和 `active_profile` 只描述全局补丁。即使 `active_profile` 是 `None`，独立会话仍可使用自己的 TLS 模板。
 - `state["native_openssl"]["loaded"]` 和 `state["native_profile_control"]["loaded"]` 只表示对应原生组件是否已经加载。
-- 使用字典启用时，`custom_config` 返回 `base`、`tls_min`、`tls_max` 和 `alpn` 的副本。使用固定名称、随机选择或未启用时，该字段为 `None`。
+- 使用字典启用时，`custom_config` 返回 `base`、`tls_min`、`tls_max` 和 `alpn` 的副本。独立模式的 `base` 为 `None`，另列 `name`；如复用完整的历史策略，会显示 `native_policy="historical"`。使用固定名称、随机选择或未启用时，该字段为 `None`。
 
 ## 旧版 TLS 重协商
 

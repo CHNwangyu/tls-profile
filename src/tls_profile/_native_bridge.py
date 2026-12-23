@@ -344,11 +344,19 @@ def _profile_context(profile: str, config: _TLSConfig | None, *, allow_h2: bool)
     from .cipher_suites import cipher_string_for_profile
 
     private_ssl = load_private_ssl()
-    profile = validate_profile(profile)
-    engine = available_profiles()[profile]
+    standalone = config is not None and config.base is None
+    if not standalone:
+        profile = validate_profile(profile)
     template = config or _named_config(profile)
-    if template.base != profile:
-        raise ValueError("TLS template and profile must have the same base")
+    if template.name != profile:
+        raise ValueError("TLS template and profile must have the same name")
+    if template.native_profile is None:
+        # The v1 ABI needs a registered slot. This one has no fixed extension
+        # order or opaque extensions, and permits supported_versions. All
+        # vectors and flags are supplied explicitly, not read from the catalog.
+        engine = "openssl_1_1_1"
+    else:
+        engine = available_profiles()[template.native_profile]
     # Existing native installations can still run named profiles. Explicit
     # mappings must never silently fall back to a different native table.
     if config is None and not hasattr(_load_profile_control(), "tls_profile_set_thread_options_v2"):
@@ -362,12 +370,13 @@ def _profile_context(profile: str, config: _TLSConfig | None, *, allow_h2: bool)
             raise RuntimeError("native TLS runtime lacks post-handshake authentication")
         context.post_handshake_auth = True
     context.tls_profile_http2 = template.http2
-    ciphers = cipher_string_for_profile(profile)
-    if config is not None and config.cipher_suites:
-        # Match OpenSSL's TLS 1.2 policy to the suites advertised on the wire.
-        ciphers = ":".join(_TLS12_CIPHERS[c] for c in config.cipher_suites
-                           if c in _TLS12_CIPHERS) or ciphers
-    context.set_ciphers(ciphers)
+    # Pre-1.3 cipher policy. A standalone TLS 1.3-only context has no
+    # pre-1.3 selection; its TLS 1.3 suites are bound by the native setter.
+    ciphers = ":".join(_TLS12_CIPHERS[c] for c in template.cipher_suites if c in _TLS12_CIPHERS)
+    if ciphers:
+        context.set_ciphers(ciphers)
+    elif template.native_profile is not None:
+        context.set_ciphers(cipher_string_for_profile(template.native_profile))
     if template.cipher_suites:
         enabled = {item["id"] & 0xffff for item in context.get_ciphers()}
         expected = {c for c in template.cipher_suites if c in _TLS12_CIPHERS or 4865 <= c <= 4867}
@@ -381,7 +390,7 @@ def _profile_context(profile: str, config: _TLSConfig | None, *, allow_h2: bool)
     # A narrowed offer is a caller constraint. Preserve the historical
     # no-ALPN fallback of unmodified profiles (including node_h2).
     context.tls_profile_require_h2 = (
-        template.alpn == ("h2",) and template.alpn != _named_config(profile).alpn
+        template.alpn == ("h2",) and (standalone or template.alpn != _named_config(profile).alpn)
     )
     if not allow_h2:
         if config is not None and alpn == ["h2"]:
@@ -397,9 +406,9 @@ def _validate_template(config: _TLSConfig) -> None:
 
     private_ssl = load_private_ssl()
     try:
-        _profile_context(config.base, config, allow_h2=H2_AVAILABLE)
+        _profile_context(config.name, config, allow_h2=H2_AVAILABLE)
     except (ssl.SSLError, private_ssl.SSLError) as exc:
-        raise ValueError(f"native TLS policy rejected for {config.base!r}: {exc}") from exc
+        raise ValueError(f"native TLS policy rejected for {config.name!r}: {exc}") from exc
 
 
 def create_default_context(

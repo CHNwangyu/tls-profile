@@ -9,10 +9,10 @@
 修改 Python 层时，请在仓库根目录激活独立虚拟环境。先安装同版本的官方 wheel，再编辑 `src/tls_profile` 下的文件。构建命令中的 `--from-installed` 只从已安装的包读取当前平台的原生组件。以下以 Windows x64 为例：
 
 ```bash
-python -m pip install "tls-profile==0.3.0"
+python -m pip install "tls-profile==0.3.1"
 # 编辑 src/tls_profile 下的 Python 文件 / Edit the Python files in src/tls_profile
 python tools/build_v2_wheels.py windows --from-installed --output dist
-python -m pip install --force-reinstall --no-deps dist/tls_profile-0.3.0-py3-none-win_amd64.whl
+python -m pip install --force-reinstall --no-deps dist/tls_profile-0.3.1-py3-none-win_amd64.whl
 ```
 
 其他平台请根据下表替换构建命令中的 `windows` 和安装命令中的 wheel 文件名后缀。安装后在新的 Python 进程中使用。原生组件及其第三方依赖的条款见 [NOTICE](../NOTICE)。

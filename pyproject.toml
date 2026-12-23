@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tls-profile"
-version = "0.3.0"
+version = "0.3.1"
 description = "Scoped TLS ClientHello profiles for requests"
-readme = "README.md"
+readme = "PYPI.md"
 requires-python = ">=3.10,<3.15.4"
 license = "Apache-2.0 AND MIT AND PSF-2.0 AND Zlib AND BSD-3-Clause AND LicenseRef-tls-profile-native"
 license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
@@ -48,6 +48,7 @@ packages = ["tls_profile", "tls_profile.transport"]
 tls_profile = [
     "PROFILE_METADATA.json",
     "TLS_TEMPLATES.json",
+    "TLS_DEFAULTS.json",
     "COMPRESSION_LICENSES.txt",
     "PROFILES.txt",
     "_native/linux/cp*/*_tls_profile_ssl*.so",

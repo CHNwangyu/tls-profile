@@ -63,6 +63,12 @@ def diagnostics() -> dict[str, object]:
             "tls_max": versions[config.tls_max],
             "alpn": list(config.alpn),
         }
+        if config.base is None:
+            custom["name"] = config.name
+            if config.native_profile is not None:
+                # Multiple presets can share the same policy. There is no
+                # uniquely identifiable source name in an exported object.
+                custom["native_policy"] = "historical"
     return {
         "python": sys.version,
         "requests": {
