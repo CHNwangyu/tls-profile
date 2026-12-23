@@ -210,7 +210,7 @@ print(state["patched"], state["active_profile"])
 
 `params`、`json`、`data`、`cookies`、`auth`、`verify`、`cert`、`timeout`、`stream` 和 `proxies` 仍传给 `requests`。使用 SOCKS 时可传 `proxies={"https": "socks5h://127.0.0.1:1080"}`，需先启动代理并安装 SOCKS 依赖。切换全局模板前先完成请求、关闭流式响应和会话，再调用 `disable()`。
 
-[8 个公开入口与传输选项](#api) · [全部指纹](#all-profiles)
+[8 个公开入口与传输选项](#api) · [旧版 TLS 重协商](#legacy-tls) · [全部指纹](#all-profiles)
 
 ## English
 
@@ -412,7 +412,7 @@ print(state["patched"], state["active_profile"])
 
 Pass `params`, `json`, `data`, `cookies`, `auth`, `verify`, `cert`, `timeout`, `stream` and `proxies` to `requests` as usual. For example, `proxies={"https": "socks5h://127.0.0.1:1080"}` requires the SOCKS extra and a running proxy. Before switching global profiles, finish requests, close streamed responses and sessions, then call `disable()`.
 
-[8 public entry points and transport options](#api) · [All profiles](#all-profiles)
+[8 public entry points and transport options](#api) · [Legacy TLS renegotiation](#legacy-tls) · [All profiles](#all-profiles)
 
 <a id="migration"></a>
 <a id="api"></a>
@@ -443,6 +443,25 @@ Only `enable` accepts `"random"` or a dictionary. Other calls that take a profil
 这三个参数单独传给方法，不能放入 JSON。请传布尔值；字符串 `"false"` 会触发 `ValueError`。额外重试会回退可定位的正文，跳过一次性流。
 
 Pass these flags as separate Python keywords, outside the JSON template. Use real booleans; `"false"` raises `ValueError`. Extra retries rewind seekable bodies and skip one-shot streams.
+
+<a id="legacy-tls"></a>
+
+### 旧版 TLS 重协商 / Legacy TLS renegotiation
+
+重协商是指在同一条 TLS 连接上再次握手。下面两项是**兼容例外**，默认均为 `False`，即 tls-profile 不主动放宽底层 TLS 库的检查。它们不控制 TLS 版本范围，也不控制证书校验。
+
+| 选项 / Option | 适用范围 | Scope |
+| --- | --- | --- |
+| `legacy_server_connect` | 客户端与未声明支持安全重协商的旧服务器通信，检查可能在首次握手时就发生。 | Client connections to legacy servers that do not signal secure renegotiation. The check can occur during the initial handshake. |
+| `allow_unsafe_legacy_renegotiation` | 底层 TLS 库对不安全重协商的更宽泛例外，与上一项在客户端场景有重叠。 | A broader exception for unsafe legacy renegotiation in the TLS library. Its client-side scope overlaps with the first option. |
+
+**为什么默认关闭？** 旧版重协商没有把新握手与原连接可靠地绑定。中间人可能让服务器把先前注入的数据误当成客户端请求的一部分（[CVE-2009-3555](https://www.cve.org/CVERecord?id=CVE-2009-3555)）。[RFC 5746](https://www.rfc-editor.org/rfc/rfc5746.html) 通过绑定前后两次握手修复了这个问题。
+
+遇到 `UNSAFE_LEGACY_RENEGOTIATION_DISABLED` 时，请检查实际终止 HTTPS 连接的服务器、反向代理或负载均衡器。更新其 TLS 实现，使 TLS 1.2 支持安全重协商，或使用已移除重协商的 [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html)。
+
+**Why are both options off by default?** Renegotiation performs another handshake on an existing connection. Older implementations did not securely bind the two handshakes. As a result, a server could mistake data injected by an intermediary for part of the client's request (CVE-2009-3555). RFC 5746 fixes this by binding the handshakes together.
+
+With both options set to `False`, tls-profile leaves the TLS library’s safeguards in place. Neither option selects a TLS version or controls certificate verification. If you see `UNSAFE_LEGACY_RENEGOTIATION_DISABLED`, check the HTTPS endpoint, including any reverse proxy or load balancer that terminates TLS. Update it to support RFC 5746 for TLS 1.2 or use TLS 1.3, which removed renegotiation.
 
 <a id="all-profiles"></a>
 

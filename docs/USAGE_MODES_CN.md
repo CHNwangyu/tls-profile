@@ -197,9 +197,16 @@ print(state["native_profile_control"])
 `state["active_profile"] is None` 不表示当前进程所有请求都使用系统 TLS。
 patched 和 active_profile 来自同一次状态读取；native loaded 表示模块已加载，不表示全局补丁已启用。
 
-旧服务端兼容选项 `legacy_server_connect` 和
-`allow_unsafe_legacy_renegotiation` 默认均为 False，按目标服务端需要显式开启。
+## 旧版 TLS 重协商
 
+重协商是在同一条 TLS 连接上再次握手。以下两个兼容选项在 `enable`、`Session` 和 `Adapter` 中都默认为 `False`，保留底层 TLS 库的安全检查。它们不负责选择 TLS 版本，也不影响证书校验。
+
+- `legacy_server_connect` 涉及客户端与未声明支持安全重协商的旧服务器之间的连接。即使应用没有请求重协商，首次握手时也可能触发检查。
+- `allow_unsafe_legacy_renegotiation` 是底层 TLS 库针对不安全重协商的更宽泛例外。它和前一项在客户端场景有重叠。
+
+**漏洞简介。** 旧版重协商未将新握手与原连接可靠地绑定，服务器可能将中间人注入的数据误当成客户端请求的一部分（[CVE-2009-3555](https://www.cve.org/CVERecord?id=CVE-2009-3555)）。[RFC 5746](https://www.rfc-editor.org/rfc/rfc5746.html) 通过绑定前后两次握手修复了这个问题。
+
+**遇到 `UNSAFE_LEGACY_RENEGOTIATION_DISABLED` 时**，请确认 HTTPS 连接由源站、反向代理还是负载均衡器终止。更新该节点的 TLS 实现，使 TLS 1.2 支持安全重协商，或使用已移除重协商的 [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html)。
 
 ## 证书与响应处理
 
