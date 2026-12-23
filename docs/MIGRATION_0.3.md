@@ -19,9 +19,9 @@ with tp.Session("chrome136") as session:
 
 ## 整个会话 / Session defaults
 
-普通场景用 `session.headers.update(headers)`。如需按建议顺序初始化，只在**尚未写入业务头的新会话**中先清空默认头。单次传入的同名字段仍优先。
+通常直接调用 `session.headers.update(headers)` 即可。更新已有字段时，`requests` 可能保留原来的字段位置。如果希望按推荐顺序初始化，请只在**尚未设置业务请求头的新会话**中清空默认头。单次请求传入的同名字段优先。
 
-Merging into `requests` defaults may retain their original positions. To initialize in the suggested order, clear defaults only in a **new session without application headers**. Per-request values override session values.
+Use `session.headers.update(headers)` for most sessions. Updating an existing header can leave it in its original position. To initialize in the suggested order, clear defaults only in a **new session without application headers**. Per-request values override session values.
 
 ```python
 import tls_profile as tp
@@ -51,4 +51,4 @@ with tp.Session(name) as session:
 
 也可以直接设置 `session.headers["User-Agent"]`。如果模板没有推荐 UA，上面的写法会保留 `requests` 的默认值。
 
-For a custom UA, assign it directly. If no hint exists, keep the `requests` default.
+To supply a custom UA, assign it to `session.headers["User-Agent"]`. The example keeps the `requests` default when the profile has no suggested UA.

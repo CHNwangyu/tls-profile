@@ -4,9 +4,9 @@
 
 ## 推荐请求头用法 / Header examples
 
-`tp.recommended_headers()` 只生成请求头。用 `headers=` 传给单次请求，或用 `session.headers.update()` 设置会话默认值。[完整请求示例](../README.md#zh-quick)
+`tp.recommended_headers(profile)` 返回一份新字典，不会自动修改会话。用 `headers=` 传给单次请求，或用 `session.headers.update()` 设置会话默认值。[完整请求示例](../README.md#zh-quick)
 
-`tp.recommended_headers()` returns a new dictionary. Pass it as `headers=` for one request or use `session.headers.update()` for session defaults. [Complete request](../README.md#en-quick)
+`tp.recommended_headers(profile)` returns a new dictionary without changing session headers. Pass it as `headers=` for one request or use `session.headers.update()` for session defaults. [Complete request](../README.md#en-quick)
 
 ```python
 import tls_profile as tp
@@ -44,19 +44,23 @@ tp.recommended_headers("chrome136", include_client_hints=False)
 
 ## 平台与默认值 / Platforms and defaults
 
+### 中文
+
 - 55 个模板中，39 个提供共 85 种模板与平台的 UA 组合。其余 16 个默认不返回 `User-Agent`，用 `.get("User-Agent")` 会得到 `None`。显式传入的 `user_agent` 优先于 `include_user_agent`。省略建议 UA 不会删除 `requests` 的默认 UA。
 - Chrome 和 Firefox 支持 `windows`（默认）、`linux`、`macos`、`android`（手机）与 `android_tablet`（平板），Edge 支持前三种。`platform` 只改变 HTTP 请求头。Chrome 使用精简的 Android 10/K 格式，Firefox 以 Android 14 为例。
 - `request_kind=None` 沿用模板默认场景。浏览器模板按直接 HTTPS 顶层导航生成示例（`Sec-Fetch-Site: none`）。`"api"` 省略 Sec-Fetch、Upgrade-Insecure-Requests 和导航 priority。跨站、子资源请求需自行调整。Cookie、Authorization、Origin、Referer、Host 和正文头由应用或 HTTP 客户端设置。
+- `header_examples.json` 是静态示例。运行时，`Accept-Encoding` 取决于当前 urllib3 支持的解码器；`python_stock` 和 `requests_313` 使用本机安装的 `requests` 版本生成 UA。HTTP/2 会移除 `Connection`，并单独处理伪头字段。
+- Edge 99/101 示例保留完整版本号，Safari 18/26 参考公开样本中的字段顺序和 `priority`。Go 默认按 HTTP/2 示例生成请求头；HTTP/1.1 可指定 `user_agent="Go-http-client/1.1"`。OkHttp 示例不包含 `Accept`，Java 8 以 8u181 为例。推荐头不会随 ALPN 协商、重定向或请求方法自动变化。
+
+### English
 
 - Of the 55 profiles, 39 provide 85 profile/platform UA combinations. The other 16 omit `User-Agent` by default, so `.get("User-Agent")` returns `None`. An explicit `user_agent` takes precedence over `include_user_agent`. Omitting a suggestion does not remove the default `requests` UA.
 - Chrome and Firefox support `windows` (default), `linux`, `macos`, `android` (phone) and `android_tablet`. Edge supports the three desktop options. The platform affects HTTP headers only. Chrome uses the reduced Android 10/K format; Firefox uses Android 14 as an example.
 - `request_kind=None` keeps the profile default. Browser examples assume direct HTTPS top-level navigation (`Sec-Fetch-Site: none`). `"api"` omits Sec-Fetch, Upgrade-Insecure-Requests and navigation priority. Adjust cross-origin and subresource requests as needed. The application or HTTP client supplies Cookie, Authorization, Origin, Referer, Host and body headers.
+- `header_examples.json` contains static examples. At runtime, `Accept-Encoding` reflects the decoders available to urllib3. The UA for `python_stock` and `requests_313` follows the installed `requests` version. HTTP/2 removes `Connection` and handles pseudo-headers separately.
+- Edge 99/101 examples retain full build numbers. Safari 18/26 follow the reference field order and `priority`. Go defaults to the HTTP/2 example; for HTTP/1.1, specify `user_agent="Go-http-client/1.1"`. OkHttp examples omit `Accept`. The Java 8 example uses 8u181. Recommendations do not change automatically after ALPN negotiation, redirects or method changes.
 
-Edge 99/101 retain full builds; Safari 18/26 use the reference field order and Priority. Go defaults to the HTTP/2 example (specify `user_agent="Go-http-client/1.1"` for HTTP/1.1), OkHttp omits application Accept, and Java 8 uses 8u181. Header examples are static; they do not change after ALPN or redirects.
-
-Edge 99/101 使用完整版本，Safari 18/26 采用参考顺序和 priority。Go 默认采用 HTTP/2 示例（HTTP/1.1 请显式指定 `user_agent="Go-http-client/1.1"`），OkHttp 不再添加应用层 Accept，Java 8 以 8u181 为例。推荐头是静态示例，不随 ALPN 协商、跳转或请求方法自动变化。
-
-`Accept-Encoding` depends on installed urllib3 decoders. HTTP/2 removes Connection and handles pseudo-headers separately. / 压缩协商取决于已安装的解码器。HTTP/2 会移除 Connection，伪头单独处理。
+## 各模板的推荐字段 / Headers by profile
 
 [Sources / 来源](header_hints.json) · [Examples / 示例](header_examples.json) · [Session header examples / 会话请求头示例](MIGRATION_0.3.md)
 
@@ -124,7 +128,7 @@ Edge 99/101 使用完整版本，Safari 18/26 采用参考顺序和 priority。G
 
 ### 360_11
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 No reliable version-matched 360 header capture was found. Do not infer Chromium major from 360 product version or advertise modern UA-CH.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -132,7 +136,7 @@ No reliable version-matched 360 header capture was found. Do not infer Chromium 
 
 ### 360_7_5
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 No reliable version-matched 360 header capture was found. Do not infer Chromium major from 360 product version or advertise modern UA-CH.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -146,7 +150,7 @@ OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not s
 
 ### boringssl
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
@@ -236,7 +240,7 @@ curl CLI 8.22.0 UA and Accept from a Windows loopback test; also offered as a CL
 
 ### dotnet8_openssl
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 HttpClient does not have a universal default UA.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -247,7 +251,7 @@ HttpClient does not have a universal default UA.
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
 Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
-Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative.
+Full Chrome and Edge version numbers come from the same public Windows sample. Other OS variants are illustrative.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
@@ -273,7 +277,7 @@ Windows, Linux x86_64 and macOS UA variants are desktop examples, not independen
 
 Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.
 Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.
-Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative.
+Full Chrome and Edge version numbers come from the same public Windows sample. Other OS variants are illustrative.
 
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/guides/content_negotiation/list_of_default_accept_values/index.md
 - https://raw.githubusercontent.com/mdn/browser-compat-data/main/http/headers/Accept-Encoding.json
@@ -348,7 +352,7 @@ Desktop Firefox UA examples default to Windows. Android 14 is an illustrative OS
 
 ### gnutls
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
@@ -409,7 +413,7 @@ Legacy navigation example. No Sec-Fetch fields before Safari 16.4.
 
 ### ios_app13
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -432,14 +436,14 @@ HttpURLConnection example (Java 8u181 from a local reference, Java 17 major-only
 
 ### mbedtls
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
 
 ### mesh_android2
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -448,7 +452,7 @@ App-specific template; bundle/version/authentication/cookies and request context
 
 ### mesh_ios2
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -457,7 +461,7 @@ App-specific template; bundle/version/authentication/cookies and request context
 
 ### mms_ios
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 App-specific template; bundle/version/authentication/cookies and request context were not publicly verified. Do not substitute a Safari UA.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -474,7 +478,7 @@ Node 24.18.0 fetch HTTP/1 example from a local echo test, not a default for core
 
 ### node_h2
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 Node core http/http2 does not imply fetch/Undici headers; the two APIs must not be mixed.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -507,14 +511,14 @@ OkHttp 4.12.0 GET example: the bridge adds gzip before User-Agent. It does not s
 
 ### openssl_1_0_2
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
 
 ### openssl_1_1_1
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
@@ -533,7 +537,7 @@ Python `requests` example; UA and supported encodings follow the installed `requ
 
 ### rustls
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md
@@ -647,7 +651,7 @@ curl CLI 8.22.0 UA and Accept from a Windows loopback test; also offered as a CL
 
 ### windows_dotnet_schannel
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 HttpClient does not have a universal default UA.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
@@ -656,7 +660,7 @@ HttpClient does not have a universal default UA.
 
 ### wolfssl
 
-Minimal HTTP application example (Accept */*, Accept-Encoding identity, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
+Minimal HTTP application example (`Accept: */*`, `Accept-Encoding: identity`, HTTP/1 keep-alive). No unique browser/app headers or UA can be inferred from this TLS template. Supply the actual client UA and endpoint-specific Accept; no native-header fidelity claim.
 
 - https://raw.githubusercontent.com/psf/requests/main/src/requests/utils.py
 - https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/http/reference/headers/accept/index.md

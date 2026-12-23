@@ -1,173 +1,48 @@
-# GitHub 快速推送指南
+# 在 GitHub 上更新文档
 
-本文只说明如何更新 `CHNwangyu/tls-profile` 仓库文档，不包含账号、密码或
-Token。不要把密码直接写进命令、脚本或 Git remote URL。
+安装和使用 tls-profile 请看 [README](README.md)。以下命令适用于有仓库写入权限的维护者。其他贡献者可通过拉取请求提交改动。
 
-## 1. 首次认证
+## 1. 同步工作区
 
-### 浏览器授权
+首次使用 HTTPS 时，可以运行 `git credential-manager github login` 完成浏览器授权。如果已经配置 SSH 密钥，可以用 `ssh -T git@github.com` 检查登录状态。不要把密码或令牌写入远端地址。
 
-```powershell
-git credential-manager github login
-```
-
-在弹出的页面中选择 GitHub 登录并授权。GitHub 可能要求 2FA、Passkey
-或设备码。
-
-检查当前已登录账号：
+在仓库根目录运行以下命令。确认当前分支是 `main`，工作区没有待处理的改动，远端指向目标仓库，再同步远端提交。
 
 ```powershell
-git credential-manager github list
+git status -sb
+git remote -v
+git pull --ff-only origin main
 ```
 
-### 代理环境
+## 2. 修改并检查文档
 
-如果 GitHub 出现 `Connection was reset`，使用本机代理执行 Git：
+Markdown 和 JSON 均使用 UTF-8。修改示例时同步中英文版本，并用当前发布的 wheel 核对参数、返回值和示例。更新支持范围时，请对照 [项目元数据](pyproject.toml) 和 [PyPI 文件列表](https://pypi.org/project/tls-profile/#files)。
+
+以下以首页和中文使用指南为例。按本次改动调整文件清单，确认暂存区只有准备提交的文件。
 
 ```powershell
-$proxy = "http://127.0.0.1:10808"
-git -c http.proxy=$proxy -c https.proxy=$proxy clone `
-  https://github.com/CHNwangyu/tls-profile.git
-```
-
-## 2. 日常最快推送
-
-```powershell
-Set-Location D:\tls-lab\tls-profile
-
-git status
-git add .
-git commit -m "Update documentation"
-
-$proxy = "http://127.0.0.1:10808"
-git -c http.proxy=$proxy -c https.proxy=$proxy push origin main
-```
-
-不使用代理时：
-
-```powershell
-git push origin main
-```
-
-推送后检查：
-
-```powershell
-git log -1 --oneline
-git status
-git -c http.proxy=http://127.0.0.1:10808 `
-  -c https.proxy=http://127.0.0.1:10808 `
-  ls-remote origin main
-```
-
-## 3. 第一次推送新仓库
-
-如果仓库已经存在但本地尚未关联：
-
-```powershell
-Set-Location D:\tls-lab\tls-profile
-
-git init
-git branch -M main
-git remote add origin https://github.com/CHNwangyu/tls-profile.git
-
-git add README.md GITHUB_PUSH_CN.md
-git commit -m "Add bilingual project documentation"
-
-git -c http.proxy=http://127.0.0.1:10808 `
-  -c https.proxy=http://127.0.0.1:10808 `
-  push -u origin main
-```
-
-## 4. 远端已有新提交
-
-先同步远端，再提交本地改动：
-
-```powershell
-git -c http.proxy=http://127.0.0.1:10808 `
-  -c https.proxy=http://127.0.0.1:10808 `
-  pull --rebase origin main
-
-git push origin main
-```
-
-不要对共享分支直接使用 `git push --force`。确需覆盖时使用：
-
-```powershell
-git push --force-with-lease origin main
-```
-
-## 5. SSH 方式
-
-如果本机已经配置 GitHub SSH key：
-
-```powershell
-git remote set-url origin git@github.com:CHNwangyu/tls-profile.git
-ssh -T git@github.com
-git push -u origin main
-```
-
-SSH 通常不需要 HTTP 代理，但需要网络能直接连接 GitHub 的 22 端口。
-
-## 6. 网页上传兜底
-
-Git CLI 无法认证时，可以直接使用 GitHub 网页上传文件：
-
-```text
-https://github.com/CHNwangyu/tls-profile/upload
-```
-
-上传后填写 commit summary，并点击 `Commit changes`。
-
-## 7. 常见错误
-
-### `Connection was reset`
-
-为 Git 增加本机代理：
-
-```powershell
-git config --global http.proxy http://127.0.0.1:10808
-git config --global https.proxy http://127.0.0.1:10808
-```
-
-取消代理：
-
-```powershell
-git config --global --unset http.proxy
-git config --global --unset https.proxy
-```
-
-### `could not read Username for github.com`
-
-重新认证：
-
-```powershell
-git credential-manager github login
-```
-
-### `non-fast-forward`
-
-```powershell
-git pull --rebase origin main
-git push origin main
-```
-
-### `src refspec main does not match any`
-
-至少要先完成一次提交：
-
-```powershell
-git add .
-git commit -m "Initial documentation"
-git branch -M main
-git push -u origin main
-```
-
-## 8. 提交前检查
-
-```powershell
-git diff --check
+git add -- README.md docs/USAGE_MODES_CN.md
+git diff --cached --check
+git diff --cached
 git status --short
-git diff --stat
 ```
 
-确认没有密码、Token、私钥、个人账号配置或无关源码后再推送。
+## 3. 提交并核对远端
+
+```powershell
+git commit -m "docs: clarify requests usage"
+git push origin main
+git rev-parse HEAD
+git ls-remote origin refs/heads/main
+```
+
+核对本地与远端提交号，再打开 [GitHub 首页](https://github.com/CHNwangyu/tls-profile) 检查目录跳转、代码块和表格。若远端分支已有新提交，先同步并处理冲突，避免覆盖他人的改动。
+
+更新 GitHub README 不会改写已发布版本的 PyPI 项目描述。新版说明随下一个版本的发行包提交。
+
+## 4. 常见问题
+
+- `Connection was reset`：检查网络和本机代理设置。如需代理，可以用 `git -c http.proxy=$proxy push origin main` 仅为本次推送指定代理，其中 `$proxy` 是已配置的代理地址。
+- `could not read Username`：检查远端地址和 GitHub 登录状态。使用 Git Credential Manager 时，可运行 `git credential-manager github list` 查看当前账号。
+- `non-fast-forward`：工作区干净且本地提交尚未共享时，可用 `git pull --rebase origin main` 同步。处理冲突并复查改动后再推送。
+- `src refspec main does not match any`：用 `git branch --show-current` 和 `git log -1` 确认所在分支和提交历史。

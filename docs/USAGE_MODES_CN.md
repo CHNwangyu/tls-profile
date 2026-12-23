@@ -17,11 +17,11 @@ tp.disable()
 
 `tp.enable()` 影响当前进程中使用默认 `requests` 适配器的 HTTPS 请求，不会自动替换应用的请求头或 Cookie。应用启动时启用一次即可，退出时调用 `tp.disable()`。
 
-全局补丁一次只能使用一个模板。直接切换到另一个固定模板会抛出 `RuntimeError`。切换前先完成请求、读完或关闭流式响应、关闭会话，再调用 `tp.disable()`。它只等待请求发送阶段结束。多个任务需要不同模板时，请用独立会话。
+全局补丁一次只能使用一个模板。直接切换到另一个固定模板会抛出 `RuntimeError`。切换前先完成请求、读完或关闭流式响应、关闭会话，再调用 `tp.disable()`。`tp.disable()` 只等待适配器的 `send` 返回，不会等待读完流式正文。不要在 `send` 的回调中调用 `tp.disable()`。多个任务需要不同模板时，请用独立会话。
 
 ### 自定义 TLS 模板
 
-仅 `tp.enable(config)` 接收字典，返回基础名称。只填 `base` 即可继承全部设置。下面的例子限制 TLS 1.3 的套件，并在支持的三个组中选择两个首发：
+只有 `tp.enable(config)` 接受配置字典，返回值为基础模板名。只填 `base` 即可继承全部设置。下面的例子只使用 TLS 1.3，指定两个密码套件，并从三个支持的组中选择两个用于首次密钥共享：
 
 ```python
 import tls_profile as tp
@@ -38,7 +38,9 @@ print(tp.diagnostics()["active_profile"])
 tp.disable()
 ```
 
-字典支持 28 个顶层字段，其中 `http2` 含 9 个子字段（包括 initial_stream_id）。扩展排序、扩展开关和 HTTP/2 帧参数可单独修改；`profile_info` 仍显示基础值。旧配置至少需要 v2 原生库。配套 v3 原生库支持自动填充（`"padding_bytes": "auto"`）、证书压缩、扩展乱序和 HTTP/2 父流。安装包内含 `TLS_TEMPLATE.schema.json`、`TLS_TEMPLATE.json` 和 `chrome136.json`。也可直接读取库内 55 份完整配置：
+配置字典支持 28 个顶层字段，其中 `http2` 包含 9 个子字段。`tp.profile_info(profile)` 始终返回基础模板的参考值。要查看当前启用的配置摘要，请用 `tp.diagnostics()["custom_config"]`。
+
+安装包内含 `TLS_TEMPLATE.schema.json`、`TLS_TEMPLATE.json` 和 `chrome136.json`。也可以从 `TLS_TEMPLATES.json` 中读取任意一个完整模板：
 
 ```python
 import json
@@ -54,7 +56,7 @@ tp.disable()
 
 ### 每次启用时随机选一个模板
 
-`enable("random")` 从 Chrome、Edge、Firefox、Safari 的 20 个模板中选一个，返回实际名称。`diagnostics()["active_profile"]` 也显示这个名称。同一次启用期间所有普通 `requests` 请求沿用该选择，业务请求头保持原样。
+`enable("random")` 从 Chrome、Edge、Firefox、Safari 的 20 个模板中选一个，返回实际名称。`diagnostics()["active_profile"]` 也显示这个名称。随机选择发生在调用 `enable` 时。受补丁影响的 HTTPS 请求沿用本次选择，应用设置的请求头保持原样。
 
 ```python
 import tls_profile as tp
@@ -177,11 +179,11 @@ state = tp.diagnostics()
 print(state["patched"], state["active_profile"])
 ```
 
-`profile_info()` 返回包内基线，不代表真实协商结果。`ja3` 为首次完整握手的参考串，扩展顺序可变时只代表一份样本。`h2` 是 Akamai 原始设置串，`h2_hash` 是它的 MD5；没有 H2 时均为 `None`。
+`tp.profile_info(profile)` 返回包内参考值，不能用来判断当前连接协商了什么协议。55 个模板都有 `ja4`，36 个提供 `ja3` 样本，34 个提供 HTTP/2 参考串 `h2` 及其 MD5 摘要 `h2_hash`。未提供的值为 `None`。
 
-## 异常与诊断
+## 诊断当前进程
 
-响应体读取中连接中断时，传输层将底层错误转换成 `urllib3.exceptions.ProtocolError`，`requests` 再抛出 `requests.exceptions.ChunkedEncodingError`。可通过 `requests.RequestException` 统一捕获请求异常。连接建立和读取正文时的异常类型可能不同。
+下面的示例只读取当前状态，不建立连接。
 
 ```python
 import tls_profile as tp
@@ -193,9 +195,9 @@ print(state["native_openssl"])
 print(state["native_profile_control"])
 ```
 
-未启用全局补丁时，独立 `Session(profile)` 仍可使用私有 TLS 引擎；
-`state["active_profile"] is None` 不表示当前进程所有请求都使用系统 TLS。
-patched 和 active_profile 来自同一次状态读取；native loaded 表示模块已加载，不表示全局补丁已启用。
+- `patched` 和 `active_profile` 只描述全局补丁。即使 `active_profile` 是 `None`，独立会话仍可使用自己的 TLS 模板。
+- `state["native_openssl"]["loaded"]` 和 `state["native_profile_control"]["loaded"]` 只表示对应原生组件是否已经加载。
+- 使用字典启用时，`custom_config` 返回 `base`、`tls_min`、`tls_max` 和 `alpn` 的副本。使用固定名称、随机选择或未启用时，该字段为 `None`。
 
 ## 旧版 TLS 重协商
 
@@ -210,45 +212,31 @@ patched 和 active_profile 来自同一次状态读取；native loaded 表示模
 
 ## 证书与响应处理
 
-`verify` 支持 CA 文件及 OpenSSL 哈希 CA 目录（证书命名为 `<subject_hash>.0`）；
-显式目录不会回退到默认 CA bundle。缺失的 CA、客户端证书、密钥路径遵循
-`requests` 的 `OSError` 文案。`requests` 2.30、2.31 的旧连接接口也按每次请求的
-CA/客户端证书配置区分连接池，避免复用另一套信任配置。
+**证书。** `verify` 可以指向 CA 文件或 OpenSSL 哈希目录（其中证书文件名形如 `<subject_hash>.0`）。显式指定目录后，库不会回退到默认 CA 证书包。CA 文件、客户端证书或密钥路径不存在时，报错沿用 `requests` 的 `OSError` 格式。使用 `requests` 2.30 或 2.31 的旧接口时，连接池也会按 CA 和客户端证书配置区分。
 
-HTTP/2 推送在本地拒绝，主响应仅接收所属 stream 的头部和数据，保留 profile
-原有 SETTINGS。响应体中断或长度不符会转换为 `requests` 可捕获的异常；读取
-阶段可捕获 `requests.exceptions.ChunkedEncodingError`，统一处理也可以捕获
-`requests.RequestException`。
-正常 GOAWAY 允许已被服务器接受的流完成，连接随后退出复用；完整响应后的
-`RST_STREAM(NO_ERROR)` 不会丢弃响应。
+**响应异常。** 对于 HTTP/2 响应，正文短于 `Content-Length` 时，读取正文会抛出 `requests.exceptions.ChunkedEncodingError`。正文超过声明长度也属于协议错误，若在适配器发送阶段检测到，可能抛出 `requests.exceptions.ConnectionError`。应用可以用 `requests.RequestException` 统一处理。
 
-`recommended_headers()` 仅推荐当前 urllib3 能解码的压缩算法。需要 Brotli 或
-Zstandard 时，安装 `brotli` / `backports.zstd`（Python 3.14 可使用标准库 zstd）。
-业务自己传入的 `Accept-Encoding` 保持原值。
+**HTTP/2 连接。** 库会拒绝服务端推送，只读取当前请求流的响应头和数据。收到正常的 `GOAWAY` 后，已被服务器接受的流可以完成，连接随后停止复用。收到完整响应后的 `RST_STREAM(NO_ERROR)` 不会丢弃已收到的响应。
 
-`360_7_5` 保留用于历史兼容，其旧密码套件可能无法连接现代 TLS 服务端。
+**压缩。** `tp.recommended_headers(profile)` 根据当前 urllib3 可用的解码器生成 `Accept-Encoding`。如需 Brotli 或 Zstandard，请安装与当前 Python 和 urllib3 版本匹配的解码器。应用显式传入的 `Accept-Encoding` 保持原值。
 
+**旧模板。** `360_7_5` 使用旧密码套件，可能无法连接现代 TLS 服务器。
 
-字典启用时 `tp.diagnostics()["custom_config"]` 返回独立摘要，含 base、tls_min、tls_max 和 alpn。固定名称、随机选择及未启用状态返回 None。摘要表示全局配置，并非单次请求的协商结果。
+<a id="retry"></a>
 
 ## 连接重试
 
-三个入口的 tls_error_retry、legacy_server_connect 和 allow_unsafe_legacy_renegotiation 只接受 True 或 False，传入字符串、数字或 None 会抛 ValueError。
+`tls_error_retry` 控制额外的连接重试。全局补丁默认关闭，独立会话和适配器默认开启。它与 urllib3 的 `max_retries` 相互独立。
 
-业务已有的 SSLContext 优先保留，此类连接不保证应用指定指纹。不要在 send 回调内调用 disable()。
+| 入口 | `tls_error_retry` 默认值 | `max_retries` |
+| --- | --- | --- |
+| `tp.enable(profile)` | `False` | 沿用原有适配器的配置，不能传给 `enable` |
+| `tp.Session(profile)`、`tp.Adapter(profile)` | `True` | 默认为 `0` |
 
-全局 enable() 默认 tls_error_retry=False，遵循业务原有 max_retries；独立 Session/Adapter 默认 True。
-额外重试会将可定位文件回退到起始位置，不重放不可定位的生成器。
-在直连、HTTP CONNECT、SOCKS 的内置 HTTPS pool 中，GET/HEAD/OPTIONS/TRACE
-遇到可识别的 EOF、连接重置、BrokenPipe 或 BAD_EXTENSION 异常时，
-最多额外尝试一次；失败继续抛出，POST/PUT/PATCH/DELETE 不做这次补偿重试。
-此行为只覆盖发送到收到响应头之前的异常，不会重放已返回响应后的流式正文读取。
-SOCKS 与直连共用该机制。`max_retries` 是 urllib3 的独立重试策略；
-要观察未经重试的连接错误，需同时设置 `tls_error_retry=False, max_retries=0`。
-全局入口使用 `tls_profile.enable("chrome136", tls_error_retry=False)`。
-显式 Session/Adapter 保持自己的选项；并发调用通过 ContextVar 隔离。
-自定义第三方 proxy manager 若保留自有 pool，则仍由它控制重试。
+内置 HTTPS 连接池在直连、HTTP CONNECT 和 SOCKS 场景下使用相同的重试规则：
 
-HTTP/2 正文少于 Content-Length 时抛 `requests.exceptions.ChunkedEncodingError`；
-正文超出声明长度属于协议错误，目前抛 `requests.exceptions.ConnectionError`。
-后者不会使用负数 IncompleteRead，也不会伪装成成功截断的正文。
+- 仅 `GET`、`HEAD`、`OPTIONS`、`TRACE` 在收到响应头前遇到特定错误时，最多额外重试一次。典型错误包括连接重置、管道断开、意外 EOF 和 `BAD_EXTENSION`。
+- 如果请求有正文，正文必须能重放。可定位的文件会回到本次发送前的位置，不能回退的生成器不会重放。读取流式响应时发生的错误也不会触发这次重试。
+- 要排查第一次连接失败的原因，独立会话或适配器可同时指定 `tls_error_retry=False, max_retries=0`。使用全局补丁时，还需检查原有适配器的 `max_retries`。
+
+显式挂载的 `tp.Adapter` 保留自己的设置。使用自定义连接池的第三方代理管理器可能有自己的重试策略。若应用已经提供 `SSLContext`，库优先保留它，此类连接不保证采用指定的 TLS 模板。

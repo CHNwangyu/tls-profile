@@ -1,10 +1,20 @@
 # All fingerprints / 全部指纹：tls-profile 0.3.0
 
-[用法](../README.md#中文) · [Usage](../README.md#english) · [完整配置 / Templates](TLS_TEMPLATES.json) · [JSON](profiles.json) · [CSV](profiles.csv)
+[用法](../README.md#中文) · [Usage](../README.md#english) · [完整配置 / Templates](../src/tls_profile/TLS_TEMPLATES.json) · [JSON](profiles.json) · [CSV](profiles.csv)
 
-Use `profile_info(profile)` to read the source baselines for all **55** public names. Values below are the package's expected baselines, not a new capture of every client. Actual negotiated results can depend on the server. A shared engine does not imply an independent browser implementation.
+用 `tp.profile_info(profile)` 查询单个模板。下表展示 0.3.0 安装包内的参考值，不会发起网络请求。不同名称可能共用同一引擎。ALPN 列是模板声明的协议，实际使用的协议由双方协商；历史模板中的 SPDY 名称不表示本库能发送 SPDY 请求。
 
-下列 **55** 个公开名称及值来自源码元数据，使用 `profile_info(profile)` 查询。它们是包内预期基线，不是重新抓取每一种真实客户端；实际协商结果受服务端影响。`—` 表示没有该值，ALPN 字段保留模板声明内容；旧版 SPDY 声明不代表本库支持发送 SPDY 请求。
+Use `tp.profile_info(profile)` to look up one profile locally. The tables show references bundled with 0.3.0. Different names may share an engine. The ALPN column lists advertised protocols, not the negotiated result. Historical SPDY entries do not imply SPDY transport support.
+
+| 参考值 / Reference | 有值的模板数 / Profiles with a value | Python 字段 / Field |
+| --- | ---: | --- |
+| JA3 | 36 / 55 | `ja3` |
+| JA4 | 55 / 55 | `ja4` |
+| HTTP/2 | 34 / 55 | `h2`, `h2_hash` |
+
+缺少参考值时，Python 返回 `None`，JSON 为 `null`，CSV 留空，表格用 `—` 表示。没有 JA3 样本不代表模板无法使用。
+
+Missing references appear as `None` in Python, `null` in JSON, an empty CSV field or `—` in a table. A missing JA3 sample does not make a profile unavailable.
 
 ## Templates, engines and TLS / 模板、引擎与 TLS
 
@@ -66,11 +76,15 @@ Use `profile_info(profile)` to read the source baselines for all **55** public n
 | `windows_dotnet_schannel` | `windows_dotnet_schannel` | 1.2–1.3 | — | `t13d2011_2b729b4bf6f3_36bf25f296df` |
 | `wolfssl` | `wolfssl` | 1.2–1.3 | — | `t13d579_600ce034dffb_d46cefad3824` |
 
-Raw JA3 references: see JSON/CSV or `profile_info(profile)["ja3"]`. / JA3 原始参考值见 JSON、CSV 或 `profile_info(profile)["ja3"]`。
+`tp.profile_info(profile)["ja3"]` 返回 JA3 原始字符串。样本来自使用域名 SNI 的首次完整握手，扩展顺序变化时结果也可能变化。全部样本见 [JSON](profiles.json) 或 [CSV](profiles.csv)。
+
+`tp.profile_info(profile)["ja3"]` returns the raw JA3 string. Samples represent an initial full handshake with DNS SNI. The result may vary with extension order. See the [JSON](profiles.json) or [CSV](profiles.csv) for all samples.
 
 ## HTTP/2 baselines / HTTP/2 基线
 
-`profile_info(profile)["h2"]` is the raw Akamai string; `profile_info(profile)["h2_hash"]` is its MD5. Both return `None` without H2. / 前者为原始字符串，后者为 MD5；无 H2 时均为 `None`。
+`h2` 是 Akamai 格式的 HTTP/2 设置串，`h2_hash` 是该字符串的 MD5 摘要。两者都是模板参考值，不表示当前连接已经协商了 HTTP/2。
+
+`h2` is the raw HTTP/2 reference in Akamai format. `h2_hash` is its MD5 digest. These fields do not indicate whether a live connection negotiated HTTP/2.
 
 | Profile | Expected H2 / 预期 H2 | H2 MD5 |
 | --- | --- | --- |

@@ -371,7 +371,7 @@
     "notes": [
       "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
       "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
-      "Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative."
+      "Full Chrome and Edge version numbers come from the same public Windows sample. Other OS variants are illustrative."
     ]
   },
   "edge157": {
@@ -446,7 +446,7 @@
     "notes": [
       "Windows desktop navigation example. UA-CH is version-derived; the profile name alone does not establish OS or request context.",
       "Windows, Linux x86_64 and macOS UA variants are desktop examples, not independent TLS captures. Chromium platform hints follow the selected UA.",
-      "Full Chrome and Edg builds use the paired Windows public sample. Other OS variants are illustrative."
+      "Full Chrome and Edge version numbers come from the same public Windows sample. Other OS variants are illustrative."
     ]
   },
   "firefox120_auto": {
@@ -1119,7 +1119,7 @@
       }
     ],
     "notes": [
-      "Python Requests example; UA and supported encodings follow the installed Requests/urllib3, not a fixed Python TLS identity."
+      "Python requests example; UA and supported encodings follow the installed requests/urllib3, not a fixed Python TLS identity."
     ]
   },
   "requests_313": {
@@ -1133,7 +1133,7 @@
       }
     ],
     "notes": [
-      "Requests on CPython 3.13 / OpenSSL 3.0. The optional UA reflects the installed Requests version."
+      "requests on CPython 3.13 / OpenSSL 3.0. The optional UA reflects the installed requests version."
     ]
   },
   "rustls": {

@@ -4,17 +4,18 @@
 
 ## 中文
 
-仓库提供 [Python 源码](../src/tls_profile)、模板和打包工具。运行时还需要匹配平台和版本的原生组件。直接使用库请按 [安装说明](../README.md#zh-install) 安装官方 wheel。直接运行 `pip install .` 无法从本仓库编译原生组件。
+本仓库提供 [Python 源码](../src/tls_profile)、模板和打包工具。只想使用库时，请按[安装说明](../README.md#zh-install)安装官方 wheel。原生组件随 wheel 分发，`pip install .` 无法从本仓库编译这些组件。
 
-如需在本机修改 Python 层，请在仓库根目录使用独立虚拟环境。安装对应版本的官方 wheel 后，编辑 `src/tls_profile` 下的 Python 文件，用下面的命令构建本地 wheel。`--from-installed` 只从已安装的同版本包读取该平台的原生组件。此处以 Windows x64 为例：
+修改 Python 层时，请在仓库根目录激活独立虚拟环境。先安装同版本的官方 wheel，再编辑 `src/tls_profile` 下的文件。构建命令中的 `--from-installed` 只从已安装的包读取当前平台的原生组件。以下以 Windows x64 为例：
 
 ```bash
 python -m pip install "tls-profile==0.3.0"
+# 编辑 src/tls_profile 下的 Python 文件 / Edit the Python files in src/tls_profile
 python tools/build_v2_wheels.py windows --from-installed --output dist
 python -m pip install --force-reinstall --no-deps dist/tls_profile-0.3.0-py3-none-win_amd64.whl
 ```
 
-其他平台替换第二条命令的平台参数和第三条命令的文件名。安装后在新的 Python 进程中使用。原生组件及其第三方依赖的条款见 [NOTICE](../NOTICE)。
+其他平台请根据下表替换构建命令中的 `windows` 和安装命令中的 wheel 文件名后缀。安装后在新的 Python 进程中使用。原生组件及其第三方依赖的条款见 [NOTICE](../NOTICE)。
 
 | 运行环境 / Host | 参数 / Argument | wheel 文件名结尾 / Filename suffix |
 | --- | --- | --- |
